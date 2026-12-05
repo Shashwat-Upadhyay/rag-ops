@@ -1,336 +1,437 @@
-"""Aurora Command Theme & Interactive UI Components for RAGOps.
-A distinctive, high-end frontier interface combining executive elegance with
-tactile micro-interactions, animated telemetry, and real-time observability.
-"""
-import os
-import sys
+"""Minimalist Light Grid Design System & UI Components for RAGOps (Render-inspired)."""
+import html
+import json
 
 import streamlit as st
 import streamlit.components.v1 as components
 
-# Ensure local packages site-packages is on sys.path
-_LOCAL_CACHE = (
-    r"C:\Users\HP\AppData\Local\Packages"
-    r"\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages"
-)
-if os.path.exists(_LOCAL_CACHE) and _LOCAL_CACHE not in sys.path:
-    sys.path.append(_LOCAL_CACHE)
-
 
 def inject_executive_theme():
-    """Injects the Aurora Command design system (Syne, Space Grotesk, glassmorphic aurora)."""
+    """Injects the minimalist light grid design system (Inter, JetBrains Mono, crisp cards)."""
     st.markdown(
         """
         <style>
-        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
 
-        /* ── Aurora Command Design Tokens ───────────────────────────────── */
         :root {
-            --bg-base: #060608;
-            --bg-surface: #0c0c13;
-            --bg-elevated: #13131e;
-            --bg-overlay: rgba(18, 18, 28, 0.75);
-            --border-subtle: rgba(255, 255, 255, 0.08);
-            --border-active: rgba(124, 58, 237, 0.45);
-            --border-aurora: linear-gradient(135deg, rgba(124, 58, 237, 0.5), rgba(0, 212, 255, 0.5));
-            --accent-violet: #7c3aed;
-            --accent-cyan: #00d4ff;
-            --accent-coral: #ff4d6d;
-            --accent-emerald: #10b981;
-            --accent-amber: #f59e0b;
-            --text-primary: #f8fafc;
-            --text-secondary: #94a3b8;
-            --text-tertiary: #64748b;
+            color-scheme: light !important;
+            --bg-canvas: #F8FAFC;
+            --bg-surface: #FFFFFF;
+            --bg-subtle: #F1F5F9;
+            --border-hairline: #1E293B;
+            --border-strong: #0F172A;
+            --border-blue: #2563EB;
+            --accent-primary: #2563EB;
+            --accent-emerald: #059669;
+            --accent-amber: #D97706;
+            --accent-rose: #DC2626;
+            --text-primary: #0F172A;
+            --text-secondary: #334155;
+            --text-muted: #475569;
+            --background-color: #F8FAFC;
+            --secondary-background-color: #FFFFFF;
+            --text-color: #0F172A;
+            --primary-color: #2563EB;
         }
 
-        /* ── Background & Ambient Lighting ──────────────────────────────── */
+        /* ── Canvas & Subtle Architectural Grid ─────────────────────────── */
+        html, body, .stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"] {
+            background-color: var(--bg-canvas) !important;
+            color: var(--text-primary) !important;
+            color-scheme: light !important;
+        }
         .stApp {
-            background-color: var(--bg-base);
             background-image:
-                radial-gradient(circle at 18% 10%, rgba(124, 58, 237, 0.12) 0%, transparent 40%),
-                radial-gradient(circle at 82% 85%, rgba(0, 212, 255, 0.08) 0%, transparent 45%),
-                radial-gradient(circle at 92% 15%, rgba(255, 77, 109, 0.07) 0%, transparent 35%),
-                linear-gradient(rgba(255, 255, 255, 0.012) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(255, 255, 255, 0.012) 1px, transparent 1px);
-            background-size: 100% 100%, 100% 100%, 100% 100%, 36px 36px, 36px 36px;
-            color: var(--text-primary);
-            font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+                linear-gradient(to right, rgba(15, 23, 42, 0.045) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(15, 23, 42, 0.045) 1px, transparent 1px) !important;
+            background-size: 28px 28px !important;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
             -webkit-font-smoothing: antialiased;
         }
 
-        /* ── Typography Scale ───────────────────────────────────────────── */
+        header[data-testid="stHeader"] {
+            background: rgba(248, 250, 252, 0.92) !important;
+            color: #0F172A !important;
+            backdrop-filter: blur(8px);
+            border-bottom: 1.5px solid #0F172A;
+        }
+        header[data-testid="stHeader"] * {
+            color: #0F172A !important;
+        }
+
         h1, h2, h3, h4 {
-            font-family: 'Syne', sans-serif !important;
-            font-weight: 800 !important;
-            letter-spacing: -0.035em !important;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
+            font-weight: 700 !important;
+            letter-spacing: -0.025em !important;
             color: var(--text-primary) !important;
         }
 
         p, span, label, div {
-            font-family: 'Space Grotesk', sans-serif;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: inherit;
+        }
+
+        [data-testid="stMarkdownContainer"],
+        [data-testid="stMarkdownContainer"] p,
+        [data-testid="stMarkdownContainer"] li,
+        [data-testid="stWidgetLabel"] label,
+        [data-testid="stWidgetLabel"] p,
+        [data-testid="stCaptionContainer"],
+        [data-testid="stText"] {
+            color: #0F172A !important;
         }
 
         code, pre, .stCode {
             font-family: 'JetBrains Mono', monospace !important;
-            font-size: 0.86rem !important;
+            font-size: 0.84rem !important;
         }
 
+        /* ── Minimalist Title ───────────────────────────────────────────── */
         .gradient-heading {
-            background: linear-gradient(135deg, #ffffff 10%, #c084fc 45%, #00d4ff 90%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            font-family: 'Syne', sans-serif !important;
-            font-weight: 800 !important;
-            letter-spacing: -0.04em !important;
+            color: var(--text-primary) !important;
+            font-family: 'Inter', sans-serif !important;
+            font-weight: 700 !important;
+            letter-spacing: -0.03em !important;
             margin: 0;
             display: inline-block;
         }
 
-        /* ── High-Impact Bento & Aurora Cards ───────────────────────────── */
-        .aurora-card {
-            background: linear-gradient(145deg, rgba(19, 19, 30, 0.8), rgba(12, 12, 19, 0.9));
-            border: 1px solid rgba(124, 58, 237, 0.35);
-            border-radius: 14px;
-            padding: 1.25rem 1.5rem;
-            margin-bottom: 1.25rem;
-            box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.6), 0 0 20px -3px rgba(124, 58, 237, 0.15);
-            backdrop-filter: blur(14px);
-            position: relative;
-            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        /* ── Responsive Grid Primitives ─────────────────────────────────── */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 0.85rem;
+            margin-bottom: 1rem;
         }
-        .aurora-card:hover {
-            border-color: rgba(0, 212, 255, 0.5);
-            box-shadow: 0 14px 40px -5px rgba(0, 0, 0, 0.7), 0 0 25px -3px rgba(0, 212, 255, 0.25);
-            transform: translateY(-2px);
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 0.85rem;
+            margin-bottom: 1rem;
+        }
+        .grid-5 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 0.75rem;
+            margin-bottom: 1.25rem;
         }
 
-        .pro-card {
-            background: rgba(12, 12, 19, 0.85);
-            border: 1px solid var(--border-subtle);
-            border-radius: 12px;
-            padding: 1.25rem 1.5rem;
-            margin-bottom: 1.25rem;
-            box-shadow: 0 6px 24px -4px rgba(0, 0, 0, 0.55);
-            backdrop-filter: blur(12px);
-            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        /* ── Surface Cards (Crisp Dark / Blue Borders) ──────────────────── */
+        .aurora-card, .pro-card, .bento-card {
+            background: var(--bg-surface);
+            border: 1.5px solid var(--border-hairline);
+            border-radius: 10px;
+            padding: 1.15rem 1.35rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 4px rgba(15, 23, 42, 0.06);
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
         }
-        .pro-card:hover {
-            border-color: rgba(255, 255, 255, 0.18);
-            box-shadow: 0 10px 32px -4px rgba(0, 0, 0, 0.7);
+        .aurora-card:hover, .pro-card:hover, .bento-card:hover {
+            border-color: var(--border-blue);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.10);
         }
 
-        /* ── Command Ticker / Status Bar ────────────────────────────────── */
+        /* ── Top Telemetry Grid Strip ───────────────────────────────────── */
         .telemetry-strip {
-            display: flex;
-            flex-wrap: wrap;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
             gap: 0.65rem;
-            background: rgba(12, 12, 19, 0.85);
-            border: 1px solid rgba(124, 58, 237, 0.25);
-            border-radius: 12px;
-            padding: 0.75rem 1.15rem;
-            margin-bottom: 1.5rem;
-            align-items: center;
-            box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.5);
-            backdrop-filter: blur(12px);
+            margin-bottom: 1.35rem;
         }
 
         .metric-chip {
-            display: inline-flex;
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+            background: var(--bg-surface);
+            border: 1.5px solid var(--border-hairline);
+            border-top: 3px solid var(--border-blue);
+            border-radius: 8px;
+            padding: 0.7rem 0.9rem;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+        }
+        .metric-chip .chip-label {
+            display: flex;
             align-items: center;
-            gap: 0.5rem;
-            background: rgba(20, 20, 32, 0.7);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 7px;
-            padding: 0.35rem 0.75rem;
-            font-size: 0.82rem;
-            font-family: 'JetBrains Mono', monospace;
-            color: var(--text-secondary);
+            gap: 0.45rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-weight: 600;
+            font-size: 0.68rem;
+            color: var(--text-muted);
         }
         .metric-chip strong {
             color: var(--text-primary);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            font-weight: 600;
         }
 
         .status-dot {
-            width: 8px;
-            height: 8px;
+            width: 7px;
+            height: 7px;
             border-radius: 50%;
             display: inline-block;
         }
-        .status-dot.online {
-            background: #10b981;
-            box-shadow: 0 0 10px #10b981;
-        }
-        .status-dot.alert {
-            background: #ff4d6d;
-            box-shadow: 0 0 10px #ff4d6d;
-        }
+        .status-dot.online { background: #10B981; }
+        .status-dot.alert { background: #EF4444; }
 
-        /* ── Buttons & Interactive Elements ─────────────────────────────── */
-        .stButton>button {
-            background: linear-gradient(145deg, #161624, #0f0f18) !important;
+        /* ── Buttons ────────────────────────────────────────────────────── */
+        .stButton>button, .stDownloadButton>button {
+            background: var(--bg-surface) !important;
             color: var(--text-primary) !important;
-            border: 1px solid rgba(255, 255, 255, 0.12) !important;
+            border: 1.5px solid #1E293B !important;
             border-radius: 8px !important;
-            font-family: 'Space Grotesk', sans-serif !important;
-            font-weight: 600 !important;
-            font-size: 0.88rem !important;
-            padding: 0.52rem 1.2rem !important;
-            letter-spacing: -0.01em !important;
-            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3) !important;
+            font-family: 'Inter', sans-serif !important;
+            font-weight: 500 !important;
+            font-size: 0.85rem !important;
+            padding: 0.48rem 0.95rem !important;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06) !important;
+            transition: all 0.15s ease !important;
         }
-        .stButton>button:hover {
-            background: linear-gradient(145deg, #222236, #161624) !important;
-            border-color: rgba(124, 58, 237, 0.6) !important;
-            color: #ffffff !important;
-            box-shadow: 0 0 15px rgba(124, 58, 237, 0.3) !important;
-            transform: translateY(-1.5px) !important;
+        .stButton>button:hover, .stDownloadButton>button:hover {
+            background: #EFF6FF !important;
+            border-color: #2563EB !important;
+            color: #1D4ED8 !important;
         }
-        .stButton>button:active {
-            transform: translateY(0px) !important;
+        .stButton>button:disabled {
+            opacity: 0.45 !important;
+            cursor: not-allowed !important;
         }
 
-        /* ── Chat Timeline Messages ─────────────────────────────────────── */
+        /* ── Query & Answer Cards ───────────────────────────────────────── */
         .msg-query {
-            background: linear-gradient(135deg, rgba(22, 22, 35, 0.85) 0%, rgba(15, 15, 24, 0.95) 100%);
-            border: 1px solid rgba(124, 58, 237, 0.3);
-            border-left: 4px solid var(--accent-violet);
-            border-radius: 12px;
-            padding: 1.1rem 1.4rem;
-            margin: 0.85rem 0;
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+            background: #F1F5F9;
+            border: 1.5px solid #0F172A;
+            border-left: 4px solid #2563EB;
+            border-radius: 10px;
+            padding: 0.9rem 1.15rem;
+            margin: 0.75rem 0 0.5rem 0;
         }
 
         .msg-answer {
-            background: linear-gradient(145deg, rgba(15, 15, 24, 0.9) 0%, rgba(10, 10, 16, 0.95) 100%);
-            border: 1px solid rgba(255, 255, 255, 0.09);
-            border-radius: 14px;
-            padding: 1.35rem 1.6rem;
-            margin: 0.85rem 0 1.35rem 0;
-            box-shadow: 0 10px 30px -4px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.05);
-            position: relative;
-        }
-        .msg-answer::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 20px;
-            right: 20px;
-            height: 1px;
-            background: linear-gradient(90deg, transparent, rgba(124, 58, 237, 0.6), rgba(0, 212, 255, 0.6), transparent);
+            background: var(--bg-surface);
+            border: 1.5px solid #0F172A;
+            border-radius: 10px;
+            padding: 1.15rem 1.35rem;
+            margin: 0 0 0.75rem 0;
+            box-shadow: 0 2px 4px rgba(15, 23, 42, 0.06);
         }
 
-        /* ── Groundedness Badges ─────────────────────────────────────────── */
+        /* ── Native Streamlit Borders & Light-Lock Overrides ────────────── */
+        [data-testid="stVerticalBlockBorderWrapper"] {
+            border: 1.5px solid #1E293B !important;
+            border-radius: 10px !important;
+            background: #FFFFFF !important;
+            color: #0F172A !important;
+        }
+        [data-testid="stExpander"] details,
+        [data-testid="stExpander"] summary {
+            background: #FFFFFF !important;
+            background-color: #FFFFFF !important;
+            color: #0F172A !important;
+        }
+        [data-testid="stExpander"] details {
+            border: 1.5px solid #1E293B !important;
+            border-radius: 8px !important;
+        }
+        [data-testid="stExpander"] summary *,
+        [data-testid="stExpander"] summary p,
+        [data-testid="stExpander"] summary span {
+            color: #0F172A !important;
+            font-weight: 600 !important;
+        }
+        [data-testid="stExpander"] summary svg {
+            fill: #0F172A !important;
+            color: #0F172A !important;
+        }
+        [data-testid="stFileUploaderDropzone"] {
+            border: 1.5px dashed #2563EB !important;
+            border-radius: 10px !important;
+            background: #FFFFFF !important;
+            color: #0F172A !important;
+        }
+        [data-testid="stFileUploaderDropzone"] * {
+            color: #0F172A !important;
+        }
+        [data-baseweb="input"],
+        [data-baseweb="base-input"],
+        [data-baseweb="input"] > div,
+        [data-baseweb="base-input"] > div {
+            background: #FFFFFF !important;
+            background-color: #FFFFFF !important;
+            color: #0F172A !important;
+            border-radius: 8px !important;
+        }
+        [data-baseweb="input"], [data-baseweb="base-input"] {
+            border: 1.5px solid #1E293B !important;
+        }
+        [data-baseweb="input"] input,
+        [data-baseweb="base-input"] input,
+        [data-baseweb="textarea"] textarea {
+            background: #FFFFFF !important;
+            color: #0F172A !important;
+            -webkit-text-fill-color: #0F172A !important;
+        }
+
+        /* ── Groundedness & Mode Pills ──────────────────────────────────── */
+        .badge-verified, .badge-warning, .badge-refusal, .badge-mode {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.74rem;
+            font-weight: 600;
+            padding: 3px 9px;
+            border-radius: 6px;
+        }
         .badge-verified {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            background: rgba(16, 185, 129, 0.12);
-            border: 1px solid rgba(16, 185, 129, 0.4);
-            color: #34d399;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.8rem;
-            font-weight: 600;
-            padding: 4px 10px;
-            border-radius: 6px;
-            box-shadow: 0 0 12px rgba(16, 185, 129, 0.15);
+            background: #ECFDF5;
+            border: 1.5px solid #059669;
+            color: #065F46;
         }
-
         .badge-warning {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            background: rgba(245, 158, 11, 0.12);
-            border: 1px solid rgba(245, 158, 11, 0.4);
-            color: #fbbf24;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.8rem;
-            font-weight: 600;
-            padding: 4px 10px;
-            border-radius: 6px;
+            background: #FFFBEB;
+            border: 1.5px solid #D97706;
+            color: #92400E;
         }
-
         .badge-refusal {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            background: rgba(255, 77, 109, 0.12);
-            border: 1px solid rgba(255, 77, 109, 0.4);
-            color: #ff4d6d;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.8rem;
-            font-weight: 600;
-            padding: 4px 10px;
-            border-radius: 6px;
+            background: #FEF2F2;
+            border: 1.5px solid #DC2626;
+            color: #991B1B;
+        }
+        .badge-mode {
+            background: #EFF6FF;
+            border: 1.5px solid #2563EB;
+            color: #1E40AF;
         }
 
-        /* ── Chunk Evidence Card ────────────────────────────────────────── */
+        /* ── Evidence Grid Cards ────────────────────────────────────────── */
         .chunk-card {
-            background: rgba(18, 18, 28, 0.7);
-            border: 1px solid rgba(255, 255, 255, 0.07);
-            border-radius: 9px;
-            padding: 0.95rem 1.15rem;
-            margin-top: 0.65rem;
-            font-size: 0.92rem;
-            line-height: 1.55;
-            transition: all 0.2s ease;
+            background: var(--bg-surface);
+            border: 1.5px solid #1E293B;
+            border-radius: 8px;
+            padding: 0.9rem 1rem;
+            font-size: 0.88rem;
+            line-height: 1.5;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 100%;
+            box-sizing: border-box;
         }
         .chunk-card:hover {
-            border-color: rgba(124, 58, 237, 0.4);
-            background: rgba(22, 22, 34, 0.8);
+            border-color: #2563EB;
         }
 
-        /* ── Command Bar Input Override ─────────────────────────────────── */
+        /* ── Chat Input Dock & Tabs (Light-Locked) ─────────────────────── */
+        [data-testid="stBottom"],
+        [data-testid="stBottom"] > div,
+        [data-testid="stBottomBlockContainer"] {
+            background: rgba(248, 250, 252, 0.96) !important;
+            background-color: #F8FAFC !important;
+        }
+        [data-testid="stChatInput"],
+        [data-testid="stChatInput"] > div,
+        [data-testid="stChatInput"] [data-baseweb="textarea"],
+        [data-testid="stChatInput"] [data-baseweb="base-input"] {
+            background: #FFFFFF !important;
+            background-color: #FFFFFF !important;
+            color: #0F172A !important;
+        }
         [data-testid="stChatInput"] {
-            border-color: rgba(124, 58, 237, 0.35) !important;
-            border-radius: 12px !important;
-            background: rgba(12, 12, 19, 0.95) !important;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5) !important;
+            border: 1.5px solid #0F172A !important;
+            border-radius: 10px !important;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06) !important;
+        }
+        [data-testid="stChatInput"] textarea {
+            background: #FFFFFF !important;
+            background-color: #FFFFFF !important;
+            color: #0F172A !important;
+            -webkit-text-fill-color: #0F172A !important;
+            caret-color: #2563EB !important;
+        }
+        [data-testid="stChatInput"] textarea::placeholder {
+            color: #64748B !important;
+            -webkit-text-fill-color: #64748B !important;
+            opacity: 1 !important;
+        }
+        [data-testid="stChatInputSubmitButton"] {
+            background: #2563EB !important;
+            color: #FFFFFF !important;
+            border-radius: 8px !important;
+        }
+        [data-testid="stChatInputSubmitButton"] svg {
+            fill: #FFFFFF !important;
+            color: #FFFFFF !important;
         }
         [data-testid="stChatInput"]:focus-within {
-            border-color: rgba(0, 212, 255, 0.6) !important;
-            box-shadow: 0 0 25px rgba(124, 58, 237, 0.3) !important;
+            border-color: #2563EB !important;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16) !important;
         }
 
-        /* ── Tabs Styling ───────────────────────────────────────────────── */
         .stTabs [data-baseweb="tab-list"] {
-            gap: 6px;
+            gap: 4px;
+            border-bottom: 1.5px solid #1E293B;
             background-color: transparent;
         }
         .stTabs [data-baseweb="tab"] {
-            font-family: 'Space Grotesk', sans-serif !important;
-            font-weight: 600 !important;
-            color: var(--text-secondary) !important;
-            border-radius: 8px 8px 0 0 !important;
-            padding: 8px 16px !important;
+            font-family: 'Inter', sans-serif !important;
+            font-weight: 500 !important;
+            font-size: 0.86rem !important;
+            color: #334155 !important;
+            padding: 8px 14px !important;
+        }
+        .stTabs [data-baseweb="tab"] p,
+        .stTabs [data-baseweb="tab"] span {
+            color: inherit !important;
         }
         .stTabs [aria-selected="true"] {
-            color: #ffffff !important;
-            border-bottom: 2px solid var(--accent-violet) !important;
+            color: #2563EB !important;
+            font-weight: 600 !important;
+            border-bottom: 2.5px solid #2563EB !important;
         }
 
-        /* ── Sidebar Styling ────────────────────────────────────────────── */
+        /* ── Sidebar (Light-Locked Text & Nav Links) ───────────────────── */
+        section[data-testid="stSidebar"],
+        section[data-testid="stSidebar"] > div {
+            background: #FFFFFF !important;
+            background-color: #FFFFFF !important;
+            color: #0F172A !important;
+        }
         section[data-testid="stSidebar"] {
-            background: linear-gradient(180deg, #07070b 0%, #0a0a10 100%) !important;
-            border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
+            border-right: 1.5px solid #0F172A !important;
+        }
+        section[data-testid="stSidebar"] p,
+        section[data-testid="stSidebar"] span,
+        section[data-testid="stSidebar"] label,
+        section[data-testid="stSidebar"] a,
+        [data-testid="stSidebarNav"] a,
+        [data-testid="stSidebarNav"] a span,
+        [data-testid="stSidebarNav"] li div {
+            color: #0F172A !important;
+        }
+        [data-testid="stSidebarNav"] a[aria-current="page"] {
+            background: #EFF6FF !important;
+            border: 1px solid #2563EB !important;
+            border-radius: 8px !important;
+        }
+        [data-testid="stSidebarNav"] a[aria-current="page"] span {
+            color: #1D4ED8 !important;
+            font-weight: 600 !important;
+        }
+        [data-testid="stSidebarNav"] a:hover {
+            background: #F1F5F9 !important;
+            border-radius: 8px !important;
         }
 
         /* ── Scrollbars ─────────────────────────────────────────────────── */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #060608;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #252538;
-            border-radius: 3px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #7c3aed;
-        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #F1F5F9; }
+        ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
         </style>
         """,
         unsafe_allow_html=True,
@@ -338,21 +439,21 @@ def inject_executive_theme():
 
 
 def render_audio_briefing(text: str, element_id: str):
-    """Renders a sleek voice briefing player with dynamic waveform equalizer."""
-    escaped = text.replace("'", "\\'").replace('"', '\\"').replace("\n", " ")
+    """Renders a minimalist voice briefing player."""
+    js_text = json.dumps(text)
     components.html(
         f"""
         <style>
             @keyframes pulse-wave {{
                 0%   {{ height: 4px; }}
-                50%  {{ height: 16px; }}
+                50%  {{ height: 14px; }}
                 100% {{ height: 4px; }}
             }}
             .wave-bar {{
                 display: inline-block;
                 width: 3px;
                 height: 4px;
-                background: #00d4ff;
+                background: #4F46E5;
                 border-radius: 2px;
                 margin: 0 1px;
             }}
@@ -361,27 +462,26 @@ def render_audio_briefing(text: str, element_id: str):
             .active-wave .w3 {{ animation: pulse-wave 0.5s infinite ease-in-out 0.4s; }}
             .active-wave .w4 {{ animation: pulse-wave 0.7s infinite ease-in-out 0.1s; }}
         </style>
-        <div style="display: flex; align-items: center; gap: 10px; margin-top: 10px;">
+        <div style="display: flex; align-items: center; gap: 10px; margin-top: 2px;">
             <button id="btn-{element_id}" onclick="toggleVoice('{element_id}')" style="
                 display: inline-flex;
                 align-items: center;
-                gap: 8px;
-                background: linear-gradient(145deg, #141422, #0d0d17);
-                border: 1px solid rgba(124, 58, 237, 0.35);
-                color: #f4f4f5;
-                padding: 6px 14px;
+                gap: 7px;
+                background: #FFFFFF;
+                border: 1.5px solid #1E293B;
+                color: #0F172A;
+                padding: 5px 12px;
                 border-radius: 7px;
-                font-family: 'JetBrains Mono', monospace;
-                font-size: 0.8rem;
+                font-family: 'Inter', sans-serif;
+                font-size: 12px;
                 font-weight: 500;
                 cursor: pointer;
-                transition: all 0.2s ease;
-                box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+                box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
             ">
-                <span id="icon-{element_id}" style="color: #00d4ff;">▶</span>
-                <span id="label-{element_id}">Listen to Executive Voice Briefing</span>
+                <span id="icon-{element_id}" style="color: #4F46E5;">▶</span>
+                <span id="label-{element_id}">Listen to answer</span>
             </button>
-            <div id="wave-{element_id}" style="display: none; height: 16px; align-items: center;">
+            <div id="wave-{element_id}" style="display: none; height: 14px; align-items: center;">
                 <span class="wave-bar w1"></span>
                 <span class="wave-bar w2"></span>
                 <span class="wave-bar w3"></span>
@@ -391,7 +491,6 @@ def render_audio_briefing(text: str, element_id: str):
         <script>
             function toggleVoice(id) {{
                 if (!('speechSynthesis' in window)) return;
-                const btn = document.getElementById('btn-' + id);
                 const icon = document.getElementById('icon-' + id);
                 const label = document.getElementById('label-' + id);
                 const wave = document.getElementById('wave-' + id);
@@ -399,34 +498,27 @@ def render_audio_briefing(text: str, element_id: str):
                 if (window.speechSynthesis.speaking) {{
                     window.speechSynthesis.cancel();
                     icon.innerText = '▶';
-                    icon.style.color = '#00d4ff';
-                    label.innerText = 'Listen to Executive Voice Briefing';
+                    icon.style.color = '#4F46E5';
+                    label.innerText = 'Listen to answer';
                     wave.style.display = 'none';
                     wave.classList.remove('active-wave');
                     return;
                 }}
 
-                const u = new SpeechSynthesisUtterance("{escaped}");
+                const u = new SpeechSynthesisUtterance({js_text});
                 u.rate = 1.0;
                 u.pitch = 1.0;
-                const voices = window.speechSynthesis.getVoices();
-                const pref = voices.find(v => v.lang.includes('en') && (
-                    v.name.includes('Natural') || v.name.includes('Google') ||
-                    v.name.includes('Daniel') || v.name.includes('Samantha')
-                ));
-                if (pref) u.voice = pref;
-
                 u.onstart = () => {{
                     icon.innerText = '⏸';
-                    icon.style.color = '#ff4d6d';
-                    label.innerText = 'Playing Audio Briefing... (Click to Pause)';
+                    icon.style.color = '#DC2626';
+                    label.innerText = 'Playing... (click to stop)';
                     wave.style.display = 'flex';
                     wave.classList.add('active-wave');
                 }};
                 u.onend = u.onerror = () => {{
                     icon.innerText = '▶';
-                    icon.style.color = '#00d4ff';
-                    label.innerText = 'Listen to Executive Voice Briefing';
+                    icon.style.color = '#4F46E5';
+                    label.innerText = 'Listen to answer';
                     wave.style.display = 'none';
                     wave.classList.remove('active-wave');
                 }};
@@ -434,23 +526,23 @@ def render_audio_briefing(text: str, element_id: str):
             }}
         </script>
         """,
-        height=48,
+        height=40,
     )
 
 
 def render_token_influence_heatmap(terms: list[dict]):
-    """Renders an interactive token heat-map with hoverable tokens and contribution bars."""
+    """Renders minimalist token importance pills in a clean light container."""
     if not terms:
         return
 
     chips_html = []
     for t in terms:
-        word = t.get("term", "")
+        word = html.escape(str(t.get("term", "")))
         weight = float(t.get("weight", 0.0))
         is_pos = weight >= 0
-        bg = "rgba(16, 185, 129, 0.14)" if is_pos else "rgba(255, 77, 109, 0.14)"
-        border = "rgba(16, 185, 129, 0.4)" if is_pos else "rgba(255, 77, 109, 0.4)"
-        color = "#34d399" if is_pos else "#ff4d6d"
+        bg = "#ECFDF5" if is_pos else "#FEF2F2"
+        border = "#A7F3D0" if is_pos else "#FECACA"
+        color = "#065F46" if is_pos else "#991B1B"
         sign = "+" if is_pos else ""
 
         chips_html.append(
@@ -465,23 +557,22 @@ def render_token_influence_heatmap(terms: list[dict]):
                 padding: 3px 9px;
                 border-radius: 6px;
                 font-family: 'JetBrains Mono', monospace;
-                font-size: 0.82rem;
-                margin: 2px 4px 2px 0;
+                font-size: 0.8rem;
             ">
-                <strong>{word}</strong> <span style="opacity: 0.75; font-size: 0.74rem;">{sign}{weight:.3f}</span>
+                <strong>{word}</strong> <span style="opacity: 0.78; font-size: 0.72rem;">{sign}{weight:.3f}</span>
             </span>
             """
         )
 
     st.markdown(
         f"""
-        <div style="background: rgba(14, 14, 22, 0.9); border: 1px solid rgba(124, 58, 237, 0.25);
-                    border-radius: 10px; padding: 0.95rem 1.15rem; margin-top: 0.6rem;">
-            <div style="font-size: 0.8rem; font-weight: 700; text-transform: uppercase;
-                        color: #c084fc; margin-bottom: 0.5rem; letter-spacing: 0.06em; font-family: 'Syne', sans-serif;">
+        <div style="background: #FFFFFF; border: 1.5px solid #1E293B;
+                    border-radius: 8px; padding: 0.85rem 1rem; margin-top: 0.5rem;">
+            <div style="font-size: 0.74rem; font-weight: 600; text-transform: uppercase;
+                        color: #475569; margin-bottom: 0.45rem; letter-spacing: 0.05em;">
                 Query Token Influence (LIME Surrogate Weights)
             </div>
-            <div style="display: flex; flex-wrap: wrap; gap: 4px;">
+            <div style="display: flex; flex-wrap: wrap; gap: 6px;">
                 {''.join(chips_html)}
             </div>
         </div>
@@ -498,10 +589,10 @@ def render_confetti():
         <script>
             if (window.confetti) {
                 confetti({
-                    particleCount: 50,
-                    spread: 70,
+                    particleCount: 40,
+                    spread: 60,
                     origin: { y: 0.65 },
-                    colors: ['#7c3aed', '#00d4ff', '#ff4d6d', '#10b981']
+                    colors: ['#4F46E5', '#059669', '#0EA5E9', '#F59E0B']
                 });
             }
         </script>
@@ -517,17 +608,17 @@ def render_animated_metric(
     suffix: str = "",
     accent: str | None = None,
 ):
-    """Renders a bento-style animated counter card with Syne numerals and easing."""
+    """Renders a minimalist light grid KPI card."""
     color_palette = {
-        "emerald": "#10b981",
-        "violet": "#7c3aed",
-        "cyan": "#00d4ff",
-        "coral": "#ff4d6d",
-        "amber": "#f59e0b",
-        "rose": "#f43f5e",
-        "indigo": "#6366f1",
+        "emerald": "#059669",
+        "violet": "#4F46E5",
+        "cyan": "#0284C7",
+        "coral": "#DC2626",
+        "amber": "#D97706",
+        "rose": "#DC2626",
+        "indigo": "#4F46E5",
     }
-    raw_color = accent or accent_color or "#7c3aed"
+    raw_color = accent or accent_color or "#4F46E5"
     chosen_accent = color_palette.get(str(raw_color).lower(), raw_color)
 
     num_str = str(value).replace("ms", "").replace("%", "").strip()
@@ -537,13 +628,11 @@ def render_animated_metric(
     except ValueError:
         target_num = None
 
-    js_counter = ""
     if target_num is not None:
         precision = 1 if is_float else 0
         js_counter = f"""
-        let start = 0;
         const target = {target_num};
-        const duration = 900;
+        const duration = 600;
         const startTime = performance.now();
         function update(currentTime) {{
             const elapsed = currentTime - startTime;
@@ -556,7 +645,7 @@ def render_animated_metric(
         requestAnimationFrame(update);
         """
     else:
-        js_counter = f"document.getElementById('metric-val').innerText = '{value}';"
+        js_counter = f"document.getElementById('metric-val').innerText = {json.dumps(str(value))};"
 
     html_content = f"""
     <!DOCTYPE html>
@@ -564,49 +653,45 @@ def render_animated_metric(
     <head>
       <meta charset="utf-8">
       <link rel="stylesheet"
-            href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600&family=Space+Grotesk:wght@500;600&family=Syne:wght@800&display=swap">
+            href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=JetBrains+Mono:wght@600&display=swap">
       <style>
         body {{
           margin: 0;
           padding: 0;
           background: transparent;
-          font-family: 'Space Grotesk', sans-serif;
+          font-family: 'Inter', sans-serif;
           user-select: none;
         }}
         .card {{
-          background: rgba(14, 14, 22, 0.85);
-          border: 1px solid rgba(255, 255, 255, 0.08);
-          border-left: 3px solid {chosen_accent};
-          border-radius: 9px;
+          background: #FFFFFF;
+          border: 1.5px solid #1E293B;
+          border-left: 4px solid {chosen_accent};
+          border-radius: 8px;
           padding: 10px 14px;
           box-sizing: border-box;
-          box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
-          transition: border-color 0.2s;
-        }}
-        .card:hover {{
-          border-color: {chosen_accent};
+          box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
         }}
         .label {{
-          font-size: 0.72rem;
+          font-size: 11px;
           text-transform: uppercase;
-          letter-spacing: 0.06em;
-          color: #94a3b8;
+          letter-spacing: 0.05em;
+          color: #64748B;
           font-weight: 600;
-          margin-bottom: 2px;
+          margin-bottom: 3px;
         }}
         .value {{
-          font-family: 'Syne', sans-serif;
-          font-size: 1.35rem;
-          font-weight: 800;
-          color: #f8fafc;
+          font-family: 'JetBrains Mono', monospace;
+          font-size: 20px;
+          font-weight: 600;
+          color: #0F172A;
           letter-spacing: -0.02em;
         }}
       </style>
     </head>
     <body>
       <div class="card">
-        <div class="label">{label}</div>
-        <div class="value" id="metric-val">{value}</div>
+        <div class="label">{html.escape(label)}</div>
+        <div class="value" id="metric-val">{html.escape(str(value))}</div>
       </div>
       <script>
         {js_counter}
@@ -614,13 +699,15 @@ def render_animated_metric(
     </body>
     </html>
     """
-    components.html(html_content, height=72)
+    components.html(html_content, height=70)
 
 
 def render_status_ring(is_online: bool):
-    """Renders a live pulsing radar beacon widget."""
-    color = "#10b981" if is_online else "#ff4d6d"
-    text = "SYSTEM ONLINE" if is_online else "SYSTEM DEGRADED"
+    """Renders a clean minimalist light status badge."""
+    color = "#059669" if is_online else "#DC2626"
+    bg = "#ECFDF5" if is_online else "#FEF2F2"
+    border = "#A7F3D0" if is_online else "#FECACA"
+    text = "SYSTEM ONLINE" if is_online else "SYSTEM OFFLINE"
     components.html(
         f"""
         <!DOCTYPE html>
@@ -628,7 +715,7 @@ def render_status_ring(is_online: bool):
         <head>
           <meta charset="utf-8">
           <link rel="stylesheet"
-                href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700&display=swap">
+                href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600&display=swap">
           <style>
             body {{
               margin: 0;
@@ -637,88 +724,63 @@ def render_status_ring(is_online: bool):
               display: flex;
               align-items: center;
               justify-content: flex-end;
-              height: 48px;
+              height: 40px;
               font-family: 'JetBrains Mono', monospace;
             }}
             .beacon-wrap {{
               display: inline-flex;
               align-items: center;
-              gap: 10px;
-              background: rgba(14, 14, 22, 0.85);
-              border: 1px solid rgba(255, 255, 255, 0.08);
-              padding: 5px 12px;
-              border-radius: 20px;
-              box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
-            }}
-            .radar-core {{
-              position: relative;
-              width: 10px;
-              height: 10px;
+              gap: 8px;
+              background: {bg};
+              border: 1px solid {border};
+              padding: 4px 12px;
+              border-radius: 999px;
             }}
             .radar-dot {{
-              width: 10px;
-              height: 10px;
+              width: 8px;
+              height: 8px;
               background: {color};
               border-radius: 50%;
-              box-shadow: 0 0 10px {color};
-            }}
-            .radar-pulse {{
-              position: absolute;
-              top: -5px;
-              left: -5px;
-              width: 20px;
-              height: 20px;
-              border: 2px solid {color};
-              border-radius: 50%;
-              animation: ripple 1.6s ease-out infinite;
-              opacity: 0;
-            }}
-            @keyframes ripple {{
-              0%   {{ transform: scale(0.4); opacity: 1; }}
-              100% {{ transform: scale(1.6); opacity: 0; }}
             }}
             .radar-text {{
-              font-size: 0.72rem;
-              font-weight: 700;
+              font-size: 11px;
+              font-weight: 600;
               color: {color};
-              letter-spacing: 0.08em;
+              letter-spacing: 0.05em;
             }}
           </style>
         </head>
         <body>
           <div class="beacon-wrap">
-            <div class="radar-core">
-              <div class="radar-pulse"></div>
-              <div class="radar-dot"></div>
-            </div>
+            <div class="radar-dot"></div>
             <span class="radar-text">{text}</span>
           </div>
         </body>
         </html>
         """,
-        height=48,
+        height=40,
     )
 
 
-def render_mermaid_diagram(code: str, height: int = 560):
-    """Renders a graphical Mermaid.js diagram with interactive drag-to-pan & zoom controls."""
+def render_mermaid_diagram(code: str, height: int = 540):
+    """Renders a light-themed Mermaid.js diagram with pan & zoom controls."""
     html_content = f"""
     <!DOCTYPE html>
     <html>
     <head>
       <meta charset="utf-8">
       <link rel="stylesheet"
-            href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600&family=Space+Grotesk:wght@600&family=Syne:wght@700&display=swap">
+            href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600&family=JetBrains+Mono:wght@500&display=swap">
       <style>
         body {{
           margin: 0;
           padding: 0;
-          background: #09090f;
-          color: #f8fafc;
-          font-family: 'Space Grotesk', sans-serif;
+          background: #FFFFFF;
+          color: #0F172A;
+          font-family: 'Inter', sans-serif;
           box-sizing: border-box;
-          border: 1px solid rgba(124, 58, 237, 0.25);
-          border-radius: 14px;
+          border: 1.5px solid #0F172A;
+          border-radius: 10px;
           overflow: hidden;
           position: relative;
           height: {height}px;
@@ -727,35 +789,32 @@ def render_mermaid_diagram(code: str, height: int = 560):
         .toolbar {{
           position: absolute;
           top: 12px;
-          right: 14px;
+          right: 12px;
           display: flex;
           align-items: center;
           gap: 6px;
           z-index: 100;
-          background: rgba(15, 15, 24, 0.92);
-          border: 1px solid rgba(255, 255, 255, 0.12);
+          background: rgba(255, 255, 255, 0.96);
+          border: 1.5px solid #0F172A;
           border-radius: 8px;
           padding: 4px 8px;
-          backdrop-filter: blur(10px);
-          box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+          box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
         }}
         .toolbar button {{
-          background: #141422;
-          color: #e2e8f0;
-          border: 1px solid rgba(255, 255, 255, 0.1);
+          background: #F8FAFC;
+          color: #0F172A;
+          border: 1.5px solid #1E293B;
           border-radius: 6px;
           padding: 4px 10px;
-          font-size: 0.78rem;
-          font-weight: 600;
+          font-size: 12px;
+          font-weight: 500;
           cursor: pointer;
-          font-family: 'JetBrains Mono', monospace;
-          transition: all 0.15s ease;
+          font-family: 'Inter', sans-serif;
         }}
         .toolbar button:hover {{
-          background: #7c3aed;
-          color: #ffffff;
-          border-color: #7c3aed;
-          box-shadow: 0 0 10px rgba(124, 58, 237, 0.4);
+          background: #EFF6FF;
+          color: #1D4ED8;
+          border-color: #2563EB;
         }}
         #viewport {{
           width: 100%;
@@ -766,9 +825,7 @@ def render_mermaid_diagram(code: str, height: int = 560):
           align-items: center;
           overflow: hidden;
         }}
-        #viewport:active {{
-          cursor: grabbing;
-        }}
+        #viewport:active {{ cursor: grabbing; }}
         #container {{
           transform-origin: center center;
           transition: transform 0.05s ease-out;
@@ -790,90 +847,64 @@ def render_mermaid_diagram(code: str, height: int = 560):
       <script>
         mermaid.initialize({{
           startOnLoad: true,
-          theme: 'dark',
+          theme: 'base',
           themeVariables: {{
-            darkMode: true,
-            background: '#09090f',
-            mainBkg: '#12121c',
-            nodeBorder: '#3b3b54',
-            clusterBkg: '#0d0d16',
-            clusterBorder: '#27273a',
-            titleColor: '#e2e8f0',
-            textColor: '#f8fafc',
-            lineColor: '#00d4ff',
-            fontFamily: 'Space Grotesk, sans-serif',
+            background: '#FFFFFF',
+            primaryColor: '#F8FAFC',
+            primaryTextColor: '#0F172A',
+            primaryBorderColor: '#1E293B',
+            clusterBkg: '#F8FAFC',
+            clusterBorder: '#1E293B',
+            lineColor: '#2563EB',
+            fontFamily: 'Inter, sans-serif',
             fontSize: '12px'
           }}
         }});
 
-        let scale = 1.0;
-        let pointX = 0;
-        let pointY = 0;
-        let start = {{ x: 0, y: 0 }};
-        let isPanning = false;
-
+        let scale = 1.0, pointX = 0, pointY = 0, start = {{ x: 0, y: 0 }}, isPanning = false;
         function updateTransform() {{
-          const container = document.getElementById('container');
-          container.style.transform = `translate(${{pointX}}px, ${{pointY}}px) scale(${{scale}})`;
+          document.getElementById('container').style.transform =
+            `translate(${{pointX}}px, ${{pointY}}px) scale(${{scale}})`;
         }}
-
-        function zoom(delta) {{
-          scale = Math.min(Math.max(0.4, scale + delta), 2.5);
-          updateTransform();
-        }}
-
-        function resetView() {{
-          scale = 1.0;
-          pointX = 0;
-          pointY = 0;
-          updateTransform();
-        }}
+        function zoom(delta) {{ scale = Math.min(Math.max(0.4, scale + delta), 2.5); updateTransform(); }}
+        function resetView() {{ scale = 1.0; pointX = 0; pointY = 0; updateTransform(); }}
 
         window.addEventListener('DOMContentLoaded', () => {{
           const viewport = document.getElementById('viewport');
-
           viewport.addEventListener('mousedown', (e) => {{
             if (e.target.closest('.toolbar')) return;
             isPanning = true;
             start = {{ x: e.clientX - pointX, y: e.clientY - pointY }};
           }});
-
           window.addEventListener('mousemove', (e) => {{
             if (!isPanning) return;
             pointX = e.clientX - start.x;
             pointY = e.clientY - start.y;
             updateTransform();
           }});
-
-          window.addEventListener('mouseup', () => {{
-            isPanning = false;
-          }});
-
+          window.addEventListener('mouseup', () => {{ isPanning = false; }});
           viewport.addEventListener('wheel', (e) => {{
             e.preventDefault();
-            const delta = e.deltaY < 0 ? 0.08 : -0.08;
-            zoom(delta);
+            zoom(e.deltaY < 0 ? 0.08 : -0.08);
           }}, {{ passive: false }});
         }});
       </script>
     </head>
     <body>
       <div class="toolbar">
-        <button onclick="zoom(0.15)">＋ Zoom In</button>
-        <button onclick="zoom(-0.15)">－ Zoom Out</button>
-        <button onclick="resetView()">↺ Reset</button>
-        <span style="font-size: 0.72rem; color: #94a3b8; padding: 2px 6px; font-family: 'JetBrains Mono';">
-          Pan & Wheel Zoom
+        <button onclick="zoom(0.15)">+ Zoom In</button>
+        <button onclick="zoom(-0.15)">- Zoom Out</button>
+        <button onclick="resetView()">Reset</button>
+        <span style="font-size: 11px; color: #64748B; padding: 2px 6px; font-family: 'JetBrains Mono';">
+          Drag & Scroll
         </span>
       </div>
       <div id="viewport">
         <div id="container">
-          <div class="mermaid">
-            {code}
-          </div>
+          <div class="mermaid">{code}</div>
         </div>
       </div>
     </body>
     </html>
     """
-    components.html(html_content, height=height + 20)
+    components.html(html_content, height=height + 16)

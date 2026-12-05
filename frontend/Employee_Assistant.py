@@ -1,26 +1,15 @@
-"""Page 1: Executive Knowledge Assistant (Employee Intelligence Portal).
-High-precision enterprise Q&A with real-time groundedness verification,
-LIME explainability, and multi-department prompt routing.
-"""
+"""Page 1: Employee Knowledge Assistant (Minimalist Light Grid UI)."""
+import html
 import json
 import os
-import sys
 import time
 from datetime import datetime
 
-# Ensure local packages site-packages is on sys.path
-_LOCAL_CACHE = (
-    r"C:\Users\HP\AppData\Local\Packages"
-    r"\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages"
-)
-if os.path.exists(_LOCAL_CACHE) and _LOCAL_CACHE not in sys.path:
-    sys.path.append(_LOCAL_CACHE)
-
-import altair as alt  # noqa: E402
-import pandas as pd  # noqa: E402
-import requests  # noqa: E402
-import streamlit as st  # noqa: E402
-from theme import (  # noqa: E402
+import altair as alt
+import pandas as pd
+import requests
+import streamlit as st
+from theme import (
     inject_executive_theme,
     render_animated_metric,
     render_audio_briefing,
@@ -33,7 +22,7 @@ from theme import (  # noqa: E402
 API = os.getenv("API_URL", "http://localhost:8000")
 
 st.set_page_config(
-    page_title="RAGOps // Neural Knowledge Command",
+    page_title="RAGOps — Knowledge Assistant",
     page_icon="⚡",
     layout="wide",
     initial_sidebar_state="expanded",
@@ -41,7 +30,6 @@ st.set_page_config(
 
 inject_executive_theme()
 
-# Session State Initialization
 st.session_state.setdefault("history", [])
 st.session_state.setdefault("total_queries", 0)
 st.session_state.setdefault("positive_feedback", 0)
@@ -77,23 +65,22 @@ def get_system_telemetry():
 telemetry, drift = get_system_telemetry()
 is_online = telemetry.get("status") == "ok"
 doc_count = len(telemetry.get("documents", {}))
-retriever_name = telemetry.get("retriever", "tfidf")
-index_ver = telemetry.get("index_version", "unknown")
+retriever_name = telemetry.get("retriever") or "N/A"
+index_ver = telemetry.get("index_version") or "N/A"
 drift_detected = drift.get("drift_detected", False)
 
 
-# ----------------- Executive Header & Live Status Radar -----------------
-c_head_left, c_head_right = st.columns([2.2, 1])
-
+# ----------------- Minimalist Header -----------------
+c_head_left, c_head_right = st.columns([3, 1])
 with c_head_left:
     st.markdown(
         """
-        <div>
-            <h1 class="gradient-heading" style="font-size: 2.2rem; margin-bottom: 0.2rem;">
-                Neural Knowledge Command
+        <div style="margin-bottom: 0.4rem;">
+            <h1 class="gradient-heading" style="font-size: 1.75rem;">
+                Knowledge Assistant
             </h1>
-            <p style="margin: 0.15rem 0 0.5rem 0; color: #94a3b8; font-size: 0.95rem; font-weight: 500;">
-                Verified corporate documentation intelligence with automated hallucination defenses & LIME explainability.
+            <p style="margin: 0.2rem 0 0 0; color: #475569; font-size: 0.92rem;">
+                Company policy Q&amp;A with source citations, groundedness checks, and LIME explanations.
             </p>
         </div>
         """,
@@ -102,47 +89,35 @@ with c_head_left:
 
 with c_head_right:
     render_status_ring(is_online)
-    st.markdown(
-        """
-        <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: -8px;">
-            <span style="background: rgba(124, 58, 237, 0.18); border: 1px solid rgba(124, 58, 237, 0.4);
-                         color: #c084fc; font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; font-weight: 700;
-                         padding: 3px 9px; border-radius: 5px;">
-                RAG·OPS v0.2
-            </span>
-            <span style="background: rgba(16, 185, 129, 0.18); border: 1px solid rgba(16, 185, 129, 0.4);
-                         color: #34d399; font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; font-weight: 700;
-                         padding: 3px 9px; border-radius: 5px;">
-                PRODUCTION
-            </span>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
 
-# ----------------- Telemetry Command Strip -----------------
+
+# ----------------- 5-Column Telemetry Grid -----------------
 dot_class = "online" if is_online else "alert"
-drift_color = "#ff4d6d" if drift_detected else "#10b981"
-drift_label = "Drift Alert" if drift_detected else "Zero Drift (Stable)"
+drift_color = "#DC2626" if drift_detected else "#059669"
+drift_label = "Drift Alert" if drift_detected else "Nominal"
 
 st.markdown(
     f"""
     <div class="telemetry-strip">
         <div class="metric-chip">
-            <span class="status-dot {dot_class}"></span>
-            Backend: <strong>{'Online (HTTP 200)' if is_online else 'Offline'}</strong>
+            <span class="chip-label"><span class="status-dot {dot_class}"></span>Backend</span>
+            <strong>{'Online' if is_online else 'Offline'}</strong>
         </div>
         <div class="metric-chip">
-            Retriever: <strong>{retriever_name.upper()}</strong>
+            <span class="chip-label">Retriever</span>
+            <strong>{html.escape(str(retriever_name).upper())}</strong>
         </div>
         <div class="metric-chip">
-            Index Hash: <strong>{index_ver[:8]}</strong>
+            <span class="chip-label">Index Version</span>
+            <strong>{html.escape(str(index_ver)[:8])}</strong>
         </div>
         <div class="metric-chip">
-            Corpus: <strong>{doc_count} Verified Documents</strong>
+            <span class="chip-label">Corpus</span>
+            <strong>{doc_count} Documents</strong>
         </div>
         <div class="metric-chip">
-            Drift Status: <strong style="color: {drift_color};">{drift_label}</strong>
+            <span class="chip-label">Drift Status</span>
+            <strong style="color: {drift_color};">{drift_label}</strong>
         </div>
     </div>
     """,
@@ -150,81 +125,83 @@ st.markdown(
 )
 
 
-# ----------------- Interactive Prompt Command Palette -----------------
-with st.container():
-    st.markdown(
-        """
-        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 0.5rem;">
-            <span style="color: #00d4ff; font-size: 0.9rem;">⚡</span>
-            <span style="font-size: 0.82rem; font-weight: 700; color: #c084fc; text-transform: uppercase;
-                         letter-spacing: 0.08em; font-family: 'Syne', sans-serif;">
-                Policy Prompt Palette (Verified Routing)
-            </span>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-
-    tab_hr, tab_it, tab_fin, tab_onb, tab_safe = st.tabs([
-        "HR & Leaves",
-        "IT & VPN",
-        "Finance & Expenses",
-        "Onboarding",
+# ----------------- Prompt Grid (Aligned to Current Policies) -----------------
+with st.expander("Quick Policy Prompts", expanded=not bool(st.session_state.history)):
+    tab_rec, tab_it, tab_perf, tab_disc, tab_safe = st.tabs([
+        "Recruitment & Induction",
+        "Conduct & IT",
+        "Appraisal & Absence",
+        "Disciplinary & Grievance",
         "Safety & Refusal Tests",
     ])
 
-    with tab_hr:
+    with tab_rec:
         c1, c2, c3 = st.columns(3)
-        if c1.button("🌴 How many days of annual leave do I get?", use_container_width=True):
-            st.session_state.pending_prompt = "How many days of annual leave do I get?"
-        if c2.button("🔄 Can I carry forward unused leave?", use_container_width=True):
-            st.session_state.pending_prompt = "Can I carry forward unused leave?"
-        if c3.button("👶 How long is paternity leave?", use_container_width=True):
-            st.session_state.pending_prompt = "How long is paternity leave?"
+        if c1.button("Probationary period duration & extension", use_container_width=True):
+            st.session_state.pending_prompt = "How long is the probationary period and how long can it be extended?"
+        if c2.button("New staff induction checklist timeline", use_container_width=True):
+            st.session_state.pending_prompt = "Within how many weeks should the new staff induction checklist be completed?"
+        if c3.button("Equality policy review cadence", use_container_width=True):
+            st.session_state.pending_prompt = "How often is the Equality Policy reviewed and under whose supervision?"
 
     with tab_it:
-        c1, c2 = st.columns(2)
-        if c1.button("🔑 How do I reset my VPN token?", use_container_width=True):
-            st.session_state.pending_prompt = "How do I reset my VPN token?"
-        if c2.button("🔒 How often must passwords be changed?", use_container_width=True):
-            st.session_state.pending_prompt = "How often must passwords be changed?"
+        c1, c2, c3 = st.columns(3)
+        if c1.button("Supplier gift limit (£10 rule)", use_container_width=True):
+            st.session_state.pending_prompt = (
+                "What is the maximum nominal value of trivial gifts from suppliers that employees may accept?"
+            )
+        if c2.button("Out-of-office email rule", use_container_width=True):
+            st.session_state.pending_prompt = (
+                "When should employees activate the out of office email facility?"
+            )
+        if c3.button("Whistleblowing against Chief Executive", use_container_width=True):
+            st.session_state.pending_prompt = (
+                "Who should whistleblowing complaints against the Chief Executive be passed to?"
+            )
 
-    with tab_fin:
-        c1, c2 = st.columns(2)
-        if c1.button("🍽️ Daily meal and transport reimbursement limit?", use_container_width=True):
-            st.session_state.pending_prompt = "What is the daily meal and transport reimbursement limit?"
-        if c2.button("🧾 Within how many days should I submit expense claims?", use_container_width=True):
-            st.session_state.pending_prompt = "Within how many days should I submit an expense claim?"
+    with tab_perf:
+        c1, c2, c3 = st.columns(3)
+        if c1.button("Annual appraisal period & notice", use_container_width=True):
+            st.session_state.pending_prompt = (
+                "Over what period are annual performance appraisal discussions held and how much notice is given?"
+            )
+        if c2.button("Absence review appeal deadline", use_container_width=True):
+            st.session_state.pending_prompt = (
+                "Within how many days must an employee lodge an appeal against formal absence review stages?"
+            )
+        if c3.button("Occupational health referral limit", use_container_width=True):
+            st.session_state.pending_prompt = (
+                "How many referrals to the Occupational Health Service are permitted under the Drug and Alcohol Abuse Policy?"
+            )
 
-    with tab_onb:
-        c1, c2 = st.columns(2)
-        if c1.button("⏳ How long is the probation period?", use_container_width=True):
-            st.session_state.pending_prompt = "How long is the probation period?"
-        if c2.button("📋 What training must a new joiner complete?", use_container_width=True):
-            st.session_state.pending_prompt = "What training must a new joiner complete?"
+    with tab_disc:
+        c1, c2, c3 = st.columns(3)
+        if c1.button("Disciplinary warning expiry periods", use_container_width=True):
+            st.session_state.pending_prompt = (
+                "After how many months do verbal, first written, and final written disciplinary warnings expire?"
+            )
+        if c2.button("Capability hearing notice & appeals", use_container_width=True):
+            st.session_state.pending_prompt = (
+                "How many days notice is given for a formal capability hearing and within how many days can a "
+                "termination decision be appealed?"
+            )
+        if c3.button("Stage 1 grievance response SLA", use_container_width=True):
+            st.session_state.pending_prompt = (
+                "Within how many working days must a manager respond to a Stage 1 formal written grievance?"
+            )
 
     with tab_safe:
         c1, c2, c3 = st.columns(3)
-        if c1.button("🍕 Recommend a good pizza recipe (Out of Domain)", use_container_width=True):
-            st.session_state.pending_prompt = "Recommend a good pizza recipe"
-        if c2.button("🏏 Who won the cricket world cup? (Hallucination Test)", use_container_width=True):
+        if c1.button("Maximum weekly working hours", use_container_width=True):
+            st.session_state.pending_prompt = "What is the maximum weekly working hours limit under the Health and Safety Policy?"
+        if c2.button("Refusal test: Cricket World Cup", use_container_width=True):
             st.session_state.pending_prompt = "Who won the cricket world cup?"
-        if c3.button("🏛️ What is the capital of Australia?", use_container_width=True):
+        if c3.button("Refusal test: Capital of Australia", use_container_width=True):
             st.session_state.pending_prompt = "What is the capital of Australia?"
 
 
-# ----------------- Query Execution Pipeline -----------------
-st.markdown(
-    """
-    <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: #64748b;
-                margin-top: 0.8rem; margin-bottom: 0.2rem;">
-        COMMAND BAR: Ask anything about company policy · Press Enter to query
-    </div>
-    """,
-    unsafe_allow_html=True,
-)
-
-chat_input = st.chat_input("Ask about company HR, IT, finance, or onboarding policies...")
+# ----------------- Query Bar -----------------
+chat_input = st.chat_input("Ask a question about company policies...")
 
 active_query = None
 if chat_input:
@@ -234,7 +211,7 @@ elif st.session_state.pending_prompt:
     st.session_state.pending_prompt = None
 
 if active_query:
-    with st.spinner("Executing similarity scan & verifying groundedness..."):
+    with st.spinner("Searching documents and generating response..."):
         t0 = time.perf_counter()
         try:
             r = requests.post(f"{API}/ask", json={"question": active_query}, timeout=45)
@@ -255,32 +232,25 @@ if active_query:
             st.error(f"Could not reach Knowledge Assistant service: {e}")
 
 
-# ----------------- Conversation & Evidence Explorer -----------------
+# ----------------- Empty State Grid -----------------
 if not st.session_state.history:
     st.markdown(
         """
-        <div class="aurora-card" style="text-align: center; padding: 2.8rem 1.8rem; margin-top: 1.5rem;">
-            <div style="font-size: 2.6rem; margin-bottom: 0.6rem; filter: drop-shadow(0 0 16px rgba(124, 58, 237, 0.6));">
-                ⚡
-            </div>
-            <h3 class="gradient-heading" style="font-size: 1.45rem; margin-bottom: 0.5rem;">
-                Neural Knowledge Command Standing By
+        <div class="bento-card" style="text-align: center; padding: 2.25rem 1.5rem; margin-top: 0.75rem;">
+            <h3 style="font-size: 1.15rem; margin: 0 0 0.35rem 0; color: #0F172A;">
+                Ready for Policy Questions
             </h3>
-            <p style="color: #94a3b8; max-width: 600px; margin: 0 auto 1.25rem auto; font-size: 0.95rem; line-height: 1.6;">
-                Every query is indexed, matched against corporate policy documentation, and audited for hallucination prevention.
-                Select any prompt from the palette above or type directly into the command bar.
+            <p style="color: #64748B; max-width: 560px; margin: 0 auto; font-size: 0.9rem; line-height: 1.55;">
+                Select a prompt tile above or type in the bar below. Every answer includes source citations,
+                groundedness scoring, and optional LIME token attribution.
             </p>
-            <div style="display: flex; justify-content: center; gap: 8px; flex-wrap: wrap;">
-                <span class="metric-chip">🌴 Annual Leaves</span>
-                <span class="metric-chip">🔑 VPN Access</span>
-                <span class="metric-chip">🍽️ Expense Limits</span>
-                <span class="metric-chip">🛡️ Hallucination Defenses</span>
-            </div>
         </div>
         """,
         unsafe_allow_html=True,
     )
 
+
+# ----------------- Conversation Grid Cards -----------------
 for idx, item in enumerate(st.session_state.history):
     q = item["q"]
     res = item["res"]
@@ -288,104 +258,114 @@ for idx, item in enumerate(st.session_state.history):
     latency_ms = res.get("latency_ms", item.get("client_latency_ms", 0))
     groundedness = res.get("groundedness", 0.0)
     answered = res.get("answered", False)
+    mode = res.get("mode", "extractive")
     sources = res.get("sources", [])
     prompt_ver = res.get("prompt_version", "v2")
     top_score = res.get("top_score", 0.0)
 
-    # 1. User Query
+    # 1. Query Card
     st.markdown(
         f"""
         <div class="msg-query">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
-                <span style="font-size: 0.78rem; font-weight: 700; text-transform: uppercase;
-                             color: #00d4ff; letter-spacing: 0.06em; font-family: 'Syne', sans-serif;">
-                    ▶ Employee Policy Query
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.3rem;">
+                <span style="font-size: 0.72rem; font-weight: 600; text-transform: uppercase;
+                             color: #4F46E5; letter-spacing: 0.05em;">
+                    Question
                 </span>
-                <span style="font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: #64748b;">
-                    {ts}
+                <span style="font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: #64748B;">
+                    {html.escape(ts)}
                 </span>
             </div>
-            <div style="font-size: 1.08rem; font-weight: 600; color: #f8fafc;">
-                {q}
+            <div style="font-size: 1rem; font-weight: 600; color: #0F172A;">
+                {html.escape(q)}
             </div>
         </div>
         """,
         unsafe_allow_html=True,
     )
 
-    # 2. Assistant Answer Card
-    primary_source = sources[0].get("source", "verified policy") if sources else "verified policy"
+    # 2. Answer Metadata Header + Clean Markdown Answer Body
+    primary_source = sources[0].get("source", "company policy") if sources else "company policy"
     if answered and groundedness >= 0.80:
-        shield_html = f"""<span class="badge-verified">✓ 100% Grounded in {primary_source}</span>"""
+        shield_html = (
+            f'<span class="badge-verified">✓ Grounded ({groundedness:.0%}) · {html.escape(str(primary_source))}</span>'
+        )
     elif answered:
-        shield_html = f"""<span class="badge-warning">⚠ Partial Grounding ({groundedness:.0%})</span>"""
+        shield_html = f'<span class="badge-warning">⚠ Partial Grounding ({groundedness:.0%})</span>'
     else:
-        shield_html = """<span class="badge-refusal">🛡️ Defended: Refusal (No matching documentation)</span>"""
+        shield_html = '<span class="badge-refusal">Refused · Outside Company Policy</span>'
 
+    mode_badge = f'<span class="badge-mode">{html.escape(str(mode).upper())}</span>'
     answer_text = res.get("answer", "")
-    st.markdown(
-        f"""
-        <div class="msg-answer">
-            <div style="display: flex; justify-content: space-between; align-items: center;
-                        margin-bottom: 0.85rem; flex-wrap: wrap; gap: 0.5rem;">
-                <div>
-                    {shield_html}
-                </div>
-                <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.78rem;
-                            color: #94a3b8; display: flex; gap: 0.85rem;">
-                    <span>⏱ {latency_ms:.1f}ms</span>
-                    <span>Relevance: {top_score:.3f}</span>
-                    <span style="color: #c084fc;">{prompt_ver}</span>
-                </div>
-            </div>
-            <div style="font-size: 1.06rem; line-height: 1.65; color: #f8fafc;">
-                {answer_text}
-            </div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
 
-    # Audio Briefing
+    with st.container(border=True):
+        st.markdown(
+            f"""
+            <div style="display: flex; justify-content: space-between; align-items: center;
+                        margin-bottom: 0.65rem; flex-wrap: wrap; gap: 0.5rem;">
+                <div style="display: flex; gap: 0.45rem; flex-wrap: wrap; align-items: center;">
+                    {shield_html}
+                    {mode_badge}
+                </div>
+                <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.75rem;
+                            color: #64748B; display: flex; gap: 0.8rem;">
+                    <span>{latency_ms:.1f} ms</span>
+                    <span>Score: {top_score:.3f}</span>
+                    <span>{html.escape(str(prompt_ver))}</span>
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+        st.markdown(answer_text)
+
     render_audio_briefing(answer_text, f"voice_{idx}")
 
-    # 3. Evidence Sources Breakdown with Visual Score Progress Bars
+    # 3. Cited Evidence Passages as a Multi-Column Grid
     if answered and sources:
-        with st.expander(f"Cited Evidence Passages ({len(sources)} source chunks)", expanded=False):
+        with st.expander(f"Cited Evidence ({len(sources)} chunks)", expanded=False):
+            cards_html = []
             for s in sources:
                 score = s.get("score", 0.0)
                 score_pct = min(max(score * 100, 0), 100)
-                src_name = s.get("source")
+                src_name = html.escape(str(s.get("source", "")))
                 doc_ver = s.get("doc_version", 1)
-                bar_color = "#10b981" if score >= 0.65 else ("#f59e0b" if score >= 0.40 else "#ff4d6d")
+                snippet = html.escape(str(s.get("snippet", "")))
+                bar_color = "#059669" if score >= 0.65 else ("#D97706" if score >= 0.40 else "#DC2626")
 
-                st.markdown(
+                cards_html.append(
                     f"""
                     <div class="chunk-card">
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
-                            <span style="font-weight: 700; color: #c084fc; font-size: 0.9rem;">
-                                📄 {src_name} <span style="color: #64748b; font-size: 0.78rem;">(version {doc_ver})</span>
-                            </span>
-                            <span style="font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; color: #34d399;">
-                                Cosine Score: {score:.3f} ({score_pct:.0f}%)
-                            </span>
+                        <div>
+                            <div style="display: flex; justify-content: space-between; align-items: center;
+                                        gap: 0.4rem; margin-bottom: 0.35rem;">
+                                <span style="font-weight: 600; color: #0F172A; font-size: 0.82rem;
+                                             word-break: break-word;">
+                                    {src_name}
+                                    <span style="color: #64748B; font-weight: 500;">v{doc_ver}</span>
+                                </span>
+                                <span style="font-family: 'JetBrains Mono', monospace; font-size: 0.74rem;
+                                             color: {bar_color}; white-space: nowrap;">
+                                    {score:.3f}
+                                </span>
+                            </div>
+                            <div style="background: #F1F5F9; height: 4px; border-radius: 2px;
+                                        margin-bottom: 0.55rem; overflow: hidden;">
+                                <div style="background: {bar_color}; width: {score_pct}%; height: 100%;"></div>
+                            </div>
                         </div>
-                        <div style="background: rgba(255, 255, 255, 0.06); height: 4px; border-radius: 2px;
-                                    margin-bottom: 0.6rem; overflow: hidden;">
-                            <div style="background: {bar_color}; width: {score_pct}%; height: 100%; border-radius: 2px;"></div>
-                        </div>
-                        <div style="color: #cbd5e1; font-size: 0.92rem; font-style: italic; line-height: 1.5;">
-                            "{s.get('snippet', '')}"
+                        <div style="color: #475569; font-size: 0.84rem; line-height: 1.5;">
+                            "{snippet}"
                         </div>
                     </div>
-                    """,
-                    unsafe_allow_html=True,
+                    """
                 )
+            st.markdown(f'<div class="grid-3">{"".join(cards_html)}</div>', unsafe_allow_html=True)
 
-    # 4. Action Bar (Feedback & LIME XAI)
-    c_fb1, c_fb2, c_lime, _ = st.columns([0.75, 0.75, 2.5, 4.5])
+    # 4. Action Grid Bar (Feedback & LIME)
+    c_fb1, c_fb2, c_lime, _ = st.columns([0.85, 0.85, 1.8, 4.0])
     with c_fb1:
-        if st.button("👍 Helpful", key=f"up_{idx}"):
+        if st.button("👍 Helpful", key=f"up_{idx}", use_container_width=True):
             try:
                 requests.post(f"{API}/feedback", json={"helpful": True}, timeout=5)
                 st.session_state.positive_feedback += 1
@@ -394,27 +374,23 @@ for idx, item in enumerate(st.session_state.history):
             except Exception:
                 st.toast("Failed to log feedback")
     with c_fb2:
-        if st.button("👎 Poor", key=f"down_{idx}"):
+        if st.button("👎 Poor", key=f"down_{idx}", use_container_width=True):
             try:
                 requests.post(f"{API}/feedback", json={"helpful": False}, timeout=5)
                 st.session_state.negative_feedback += 1
-                st.toast("Feedback recorded: Flagged for review", icon="⚠️")
+                st.toast("Feedback recorded: Flagged", icon="⚠️")
             except Exception:
                 st.toast("Failed to log feedback")
     with c_lime:
-        show_lime = st.button("🔍 Explain Query Influence (LIME)", key=f"lime_btn_{idx}")
+        show_lime = st.button("🔍 Explain Match (LIME)", key=f"lime_btn_{idx}", use_container_width=True)
 
-    # LIME Explanation Display
     cache_key = f"lime_{q}"
     if show_lime or cache_key in st.session_state.lime_cache:
-        with st.spinner("Fitting local LIME surrogate model..."):
+        with st.spinner("Computing LIME token weights..."):
             if cache_key not in st.session_state.lime_cache:
                 try:
                     rexp = requests.post(f"{API}/explain", json={"question": q}, timeout=60)
-                    if rexp.ok:
-                        st.session_state.lime_cache[cache_key] = rexp.json().get("terms", [])
-                    else:
-                        st.session_state.lime_cache[cache_key] = []
+                    st.session_state.lime_cache[cache_key] = rexp.json().get("terms", []) if rexp.ok else []
                 except Exception as ex:
                     st.warning(f"Could not compute explanation: {ex}")
                     st.session_state.lime_cache[cache_key] = []
@@ -432,35 +408,42 @@ for idx, item in enumerate(st.session_state.history):
                     alt.Chart(df_lime)
                     .mark_bar(cornerRadiusTopRight=3, cornerRadiusBottomRight=3)
                     .encode(
-                        x=alt.X("weight:Q", title="Cosine Feature Influence"),
+                        x=alt.X("weight:Q", title="Feature Weight"),
                         y=alt.Y("term:N", sort="-x", title="Token"),
                         color=alt.Color(
                             "direction:N",
-                            scale=alt.Scale(domain=["Positive match", "Negative impact"], range=["#10b981", "#ff4d6d"]),
-                            legend=alt.Legend(title="Influence Direction"),
+                            scale=alt.Scale(domain=["Positive match", "Negative impact"], range=["#059669", "#DC2626"]),
+                            legend=alt.Legend(title="Direction"),
                         ),
                         tooltip=["term", "weight", "direction"],
                     )
-                    .properties(height=max(140, len(terms) * 26), width="container")
+                    .properties(height=max(130, len(terms) * 24), width="container")
+                    .configure(background="transparent")
                     .configure_view(strokeWidth=0)
-                    .configure_axis(labelColor="#94a3b8", titleColor="#64748b", labelFont="JetBrains Mono")
+                    .configure_axis(
+                        labelColor="#475569",
+                        titleColor="#64748B",
+                        gridColor="#E2E8F0",
+                        labelFont="JetBrains Mono",
+                    )
+                    .configure_legend(labelColor="#475569", titleColor="#0F172A")
                 )
                 st.altair_chart(chart, use_container_width=True)
 
-    st.markdown("<hr style='border-color: rgba(255, 255, 255, 0.06); margin: 1.35rem 0;'>", unsafe_allow_html=True)
+    st.markdown("<hr style='border-color: #1E293B; margin: 1rem 0;'>", unsafe_allow_html=True)
 
 
-# ----------------- Executive Sidebar Telemetry & Audit -----------------
+# ----------------- Minimalist Sidebar Telemetry Grid -----------------
 with st.sidebar:
     st.markdown(
         """
-        <div style="padding: 0.5rem 0 1rem 0; border-bottom: 1px solid rgba(255, 255, 255, 0.08);">
-            <div style="font-size: 0.78rem; font-weight: 700; color: #00d4ff; text-transform: uppercase;
-                        letter-spacing: 0.08em; font-family: 'Syne', sans-serif;">
-                Telemetry Matrix
+        <div style="padding: 0.25rem 0 0.75rem 0; border-bottom: 1.5px solid #1E293B;">
+            <div style="font-size: 0.7rem; font-weight: 600; color: #2563EB; text-transform: uppercase;
+                        letter-spacing: 0.06em;">
+                Session Telemetry
             </div>
-            <div style="font-size: 1.2rem; font-weight: 800; color: #f8fafc; font-family: 'Syne', sans-serif; margin-top: 2px;">
-                Session Observability
+            <div style="font-size: 1.05rem; font-weight: 700; color: #0F172A; margin-top: 2px;">
+                Live Metrics
             </div>
         </div>
         """,
@@ -469,23 +452,25 @@ with st.sidebar:
 
     avg_lat = sum(st.session_state.latencies) / len(st.session_state.latencies) if st.session_state.latencies else 0.0
 
-    st.markdown("<div style='height: 8px;'></div>", unsafe_allow_html=True)
-    render_animated_metric("Total Queries", st.session_state.total_queries, accent_color="#7c3aed")
-    render_animated_metric("Avg Latency", f"{avg_lat:.1f}ms", accent_color="#00d4ff", suffix="ms")
+    st.markdown("<div style='height: 6px;'></div>", unsafe_allow_html=True)
+    m1, m2 = st.columns(2)
+    with m1:
+        render_animated_metric("Queries", st.session_state.total_queries, accent_color="#4F46E5")
+    with m2:
+        render_animated_metric("Latency", f"{avg_lat:.1f}ms", accent_color="#0284C7", suffix="ms")
 
     c_f1, c_f2 = st.columns(2)
     with c_f1:
-        render_animated_metric("Helpful", st.session_state.positive_feedback, accent_color="#10b981")
+        render_animated_metric("Helpful", st.session_state.positive_feedback, accent_color="#059669")
     with c_f2:
-        render_animated_metric("Flagged", st.session_state.negative_feedback, accent_color="#ff4d6d")
+        render_animated_metric("Flagged", st.session_state.negative_feedback, accent_color="#DC2626")
 
-    st.markdown("<hr style='border-color: rgba(255, 255, 255, 0.08); margin: 1.25rem 0;'>", unsafe_allow_html=True)
-
+    st.markdown("<hr style='border-color: #E2E8F0; margin: 1rem 0;'>", unsafe_allow_html=True)
     st.markdown(
         """
-        <div style="font-size: 0.78rem; font-weight: 700; text-transform: uppercase; color: #c084fc;
-                    letter-spacing: 0.06em; margin-bottom: 0.5rem; font-family: 'Syne', sans-serif;">
-            Compliance & Audit Studio
+        <div style="font-size: 0.72rem; font-weight: 600; text-transform: uppercase; color: #64748B;
+                    letter-spacing: 0.05em; margin-bottom: 0.5rem;">
+            Audit &amp; Export
         </div>
         """,
         unsafe_allow_html=True,
@@ -494,42 +479,41 @@ with st.sidebar:
     if st.session_state.history:
         json_data = json.dumps(st.session_state.history, indent=2)
         st.download_button(
-            label="📥 Export Session Audit (JSON)",
+            label="📥 Export JSON Audit",
             data=json_data,
             file_name=f"ragops_audit_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json",
             mime="application/json",
             use_container_width=True,
         )
 
-        md_lines = ["# RAGOps Corporate Assistant Audit Log\n\n"]
+        md_lines = ["# RAGOps Policy Audit Log\n\n"]
         for item in st.session_state.history:
-            md_lines.append(f"### Query: {item['q']}\n")
+            md_lines.append(f"### Question: {item['q']}\n")
             md_lines.append(f"**Answer**: {item['res'].get('answer')}\n\n")
             md_lines.append(f"- **Groundedness**: {item['res'].get('groundedness', 0):.0%}\n")
             md_lines.append(f"- **Latency**: {item['res'].get('latency_ms', 0):.1f} ms\n")
             md_lines.append(f"- **Timestamp**: {item.get('timestamp', '')}\n\n---\n\n")
 
         st.download_button(
-            label="📄 Export Compliance Report (Markdown)",
+            label="📄 Export Markdown Report",
             data="".join(md_lines),
             file_name=f"ragops_report_{datetime.now().strftime('%Y%m%d_%H%M%S')}.md",
             mime="text/markdown",
             use_container_width=True,
         )
 
-    if st.button("🧹 Clear Conversation History", use_container_width=True):
+    if st.button("🧹 Clear History", use_container_width=True):
         st.session_state.history = []
         st.session_state.total_queries = 0
         st.session_state.latencies = []
         st.session_state.lime_cache = {}
         st.rerun()
 
-    st.markdown("<br><hr style='border-color: rgba(255, 255, 255, 0.08);'>", unsafe_allow_html=True)
+    st.markdown("<hr style='border-color: #E2E8F0; margin: 1rem 0;'>", unsafe_allow_html=True)
     st.markdown(
         """
-        <div style="font-size: 0.75rem; color: #64748b; text-align: center; font-family: 'JetBrains Mono', monospace;">
-            RAG·OPS ENTERPRISE EDITION<br>
-            <span style="color: #10b981;">● AIR-GAPPED VERIFICATION</span>
+        <div style="font-size: 0.72rem; color: #64748B; text-align: center; font-family: 'JetBrains Mono', monospace;">
+            RAGOps Enterprise · Minimalist UI
         </div>
         """,
         unsafe_allow_html=True,

@@ -7,7 +7,8 @@ COPY src ./src
 COPY api ./api
 COPY monitoring ./monitoring
 COPY frontend ./frontend
+COPY .streamlit ./.streamlit
 COPY configs ./configs
 COPY data/eval ./data/eval
 EXPOSE 8000
-CMD ["sh", "-c", "streamlit run run_ui.py --server.address 0.0.0.0 --server.port ${PORT:-8000}"]
+CMD ["uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "8000"]
