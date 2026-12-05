@@ -1,16 +1,21 @@
 """Page 2: HR Policy Operations & Document Grid Console (Minimalist Light UI)."""
 import html
-import os
 import sys
 import time
 from pathlib import Path
 
+_FRONTEND_DIR = str(Path(__file__).resolve().parent.parent)
 _ROOT = str(Path(__file__).resolve().parent.parent.parent)
-if _ROOT not in sys.path:
-    sys.path.append(_ROOT)
+for _p in (_FRONTEND_DIR, _ROOT):
+    if _p not in sys.path:
+        sys.path.append(_p)
 
-import requests  # noqa: E402
 import streamlit as st  # noqa: E402
+from api_client import API_URL as API  # noqa: E402
+from api_client import delete as api_delete  # noqa: E402
+from api_client import document_url  # noqa: E402
+from api_client import get as api_get  # noqa: E402
+from api_client import post as api_post  # noqa: E402
 from theme import (  # noqa: E402
     inject_executive_theme,
     render_animated_metric,
@@ -18,8 +23,6 @@ from theme import (  # noqa: E402
 )
 
 # ----------------- Configuration & Initialization -----------------
-API = os.getenv("API_URL", "http://localhost:8000")
-
 st.set_page_config(
     page_title="RAGOps — HR Operations",
     page_icon="🗂️",
@@ -81,8 +84,8 @@ st.markdown(
 # ----------------- Administrator Authentication -----------------
 st.sidebar.markdown(
     """
-    <div style="padding-bottom: 0.65rem; border-bottom: 1px solid #E2E8F0; margin-bottom: 0.65rem;">
-        <div style="font-size: 0.7rem; font-weight: 600; color: #4F46E5; text-transform: uppercase;
+    <div style="padding-bottom: 0.65rem; border-bottom: 1.5px solid #1E293B; margin-bottom: 0.65rem;">
+        <div style="font-size: 0.7rem; font-weight: 600; color: #2563EB; text-transform: uppercase;
                     letter-spacing: 0.06em;">
             Admin Access
         </div>
@@ -94,41 +97,46 @@ st.sidebar.markdown(
     unsafe_allow_html=True,
 )
 
-default_token = os.getenv("HR_TOKEN", "hr-demo")
-st.session_state.setdefault("hr_token", default_token)
 token = st.sidebar.text_input("HR Token", type="password", key="hr_token")
-headers = {"X-HR-Token": token}
+has_token = isinstance(token, str) and bool(token.strip())
+headers = {"X-HR-Token": token} if has_token else {}
 
-if not token:
-    if st.sidebar.button("🔑 Fill Demo Token", use_container_width=True):
-        st.session_state["hr_token"] = default_token
-        st.rerun()
-
-is_authorized = token == default_token
-
-if is_authorized:
-    st.sidebar.markdown(
-        '<div class="auth-ok"><span style="font-family:JetBrains Mono,monospace;font-size:0.76rem;'
-        'color:#065F46;font-weight:600;">✓ Admin Verified</span></div>',
-        unsafe_allow_html=True,
-    )
+docs = None
+auth_error = None
+if has_token:
+    try:
+        r_docs = api_get(f"{API}/admin/documents", headers=headers, timeout=10)
+        docs = r_docs.json()
+        st.sidebar.markdown(
+            '<div class="auth-ok"><span style="font-family:JetBrains Mono,monospace;font-size:0.76rem;'
+            'color:#065F46;font-weight:600;">✓ Admin Verified</span></div>',
+            unsafe_allow_html=True,
+        )
+    except Exception as ex:
+        resp = getattr(ex, "response", None)
+        status_code = getattr(resp, "status_code", None)
+        if status_code == 503:
+            auth_error = "HR access is not configured on the API server."
+            st.sidebar.error(auth_error)
+        elif status_code == 401:
+            auth_error = "Invalid HR token."
+            st.sidebar.error(auth_error)
+        else:
+            auth_error = f"Could not verify token: {ex}"
+            st.sidebar.error(auth_error)
 else:
-    st.sidebar.markdown(
-        '<div class="auth-fail"><span style="font-family:JetBrains Mono,monospace;font-size:0.76rem;'
-        'color:#991B1B;font-weight:600;">✗ Invalid Token</span></div>',
-        unsafe_allow_html=True,
-    )
+    st.sidebar.caption("Enter the server HR_TOKEN to manage documents.")
+
+is_authorized = docs is not None
 
 # ----------------- 4-Column System Health Grid -----------------
 try:
-    r_health = requests.get(f"{API}/health", timeout=3)
-    health_info = r_health.json() if r_health.ok else {}
+    health_info = api_get(f"{API}/health", timeout=3).json()
 except Exception:
     health_info = {}
 
 try:
-    r_drift = requests.get(f"{API}/drift", timeout=3)
-    drift_info = r_drift.json() if r_drift.ok else {}
+    drift_info = api_get(f"{API}/drift", timeout=3).json()
 except Exception:
     drift_info = {}
 
@@ -148,7 +156,7 @@ with col3:
 with col4:
     render_animated_metric("Corpus Drift", drift_val, accent="coral" if is_drifted else "emerald")
 
-st.markdown("<hr style='border-color: #E2E8F0; margin: 1.2rem 0;'>", unsafe_allow_html=True)
+st.markdown("<hr style='border-color: #1E293B; margin: 1.2rem 0;'>", unsafe_allow_html=True)
 
 
 # ----------------- 2-Column Ingestion & Pipeline Grid -----------------
@@ -199,41 +207,32 @@ if run_upload:
         time.sleep(0.15)
 
     try:
-        r = requests.post(
+        r = api_post(
             f"{API}/admin/upload",
             headers=headers,
             timeout=600,
             files=[("files", (f.name, f.getvalue())) for f in files],
         )
         progress_bar.progress(100, text="Pipeline finished.")
+        out = r.json()
+        promoted = out.get("promoted", False)
+        metrics = out.get("metrics", {})
+        hit_rate = metrics.get("hit_rate", 0)
+        saved_files = out.get("saved", [])
 
-        if r.ok:
-            out = r.json()
-            promoted = out.get("promoted", False)
-            metrics = out.get("metrics", {})
-            hit_rate = metrics.get("hit_rate", 0)
-            saved_files = out.get("saved", [])
-
-            if promoted:
-                render_confetti()
-                st.success(
-                    f"Quality gate passed — promoted new index ({', '.join(saved_files)}, Hit-Rate: {hit_rate:.0%})."
-                )
-            else:
-                st.warning(
-                    "Files saved, but candidate failed the quality gate. Previous production index remains active."
-                )
-        else:
-            err_msg = (
-                r.json().get("detail", r.text)
-                if r.headers.get("content-type") == "application/json"
-                else r.text
+        if promoted:
+            render_confetti()
+            st.success(
+                f"Quality gate passed — promoted new index ({', '.join(saved_files)}, Hit-Rate: {hit_rate:.0%})."
             )
-            st.error(f"Ingestion failed: {err_msg}")
+        else:
+            st.warning(
+                "Files saved, but candidate failed the quality gate. Previous production index remains active."
+            )
     except Exception as e:
-        st.error(f"Service request failed: {e}")
+        st.error(f"Ingestion failed: {e}")
 
-st.markdown("<hr style='border-color: #E2E8F0; margin: 1.5rem 0;'>", unsafe_allow_html=True)
+st.markdown("<hr style='border-color: #1E293B; margin: 1.5rem 0;'>", unsafe_allow_html=True)
 
 
 # ----------------- 3-Column Document Inventory Grid -----------------
@@ -246,84 +245,77 @@ def _file_icon(filename: str) -> str:
     return _EXT_ICON.get(Path(filename).suffix.lower(), "📄")
 
 
-try:
-    r_docs = requests.get(f"{API}/admin/documents", headers=headers, timeout=10)
-    if r_docs.status_code == 401:
-        st.info("Enter a valid HR admin token in the sidebar to manage registered documents.")
-    elif r_docs.ok:
-        docs = r_docs.json()
-        if not docs:
-            st.warning("No documents currently registered.")
-        else:
-            search_query = st.text_input("Filter documents by name or SHA-256 hash", "")
+if not has_token:
+    st.info("Enter a valid HR admin token in the sidebar to manage registered documents.")
+elif auth_error:
+    st.error(auth_error)
+elif not docs:
+    st.warning("No documents currently registered.")
+else:
+    search_query = st.text_input("Filter documents by name or SHA-256 hash", "")
 
-            filtered_items = [
-                (k, v)
-                for k, v in docs.items()
-                if search_query.lower() in k.lower() or search_query.lower() in v.get("sha256", "").lower()
-            ]
+    filtered_items = [
+        (k, v)
+        for k, v in docs.items()
+        if search_query.lower() in k.lower() or search_query.lower() in v.get("sha256", "").lower()
+    ]
 
-            for row_start in range(0, len(filtered_items), 3):
-                cols = st.columns(3)
-                for offset, (name, info) in enumerate(filtered_items[row_start:row_start + 3]):
-                    ver = info.get("version", 1)
-                    updated = info.get("updated_at", "")[:19].replace("T", " ")
-                    sha = info.get("sha256", "")[:10]
-                    icon = _file_icon(name)
+    for row_start in range(0, len(filtered_items), 3):
+        cols = st.columns(3)
+        for offset, (name, info) in enumerate(filtered_items[row_start:row_start + 3]):
+            ver = info.get("version", 1)
+            updated = info.get("updated_at", "")[:19].replace("T", " ")
+            sha = info.get("sha256", "")[:10]
+            icon = _file_icon(name)
 
-                    with cols[offset]:
-                        st.markdown(
-                            f"""
-                            <div class="doc-card">
-                                <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.4rem;">
-                                    <div style="font-weight: 600; color: #0F172A; font-size: 0.88rem; word-break: break-word;">
-                                        {icon} {html.escape(name)}
-                                    </div>
-                                    <span style="background: #EFF6FF; border: 1.5px solid #2563EB; color: #1E40AF;
-                                                 padding: 1px 6px; border-radius: 5px; font-family: 'JetBrains Mono', monospace;
-                                                 font-size: 0.72rem; white-space: nowrap;">
-                                        v{ver}
-                                    </span>
-                                </div>
-                                <div style="margin-top: 0.45rem; font-family: 'JetBrains Mono', monospace;
-                                            font-size: 0.72rem; color: #64748B;">
-                                    sha256: {html.escape(sha)}<br/>
-                                    updated: {html.escape(updated)}
-                                </div>
+            with cols[offset]:
+                st.markdown(
+                    f"""
+                    <div class="doc-card">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.4rem;">
+                            <div style="font-weight: 600; color: #0F172A; font-size: 0.88rem; word-break: break-word;">
+                                {icon} {html.escape(name)}
                             </div>
-                            """,
-                            unsafe_allow_html=True,
-                        )
-                        c_view, c_del = st.columns([1.4, 1])
-                        with c_view:
-                            raw_path = Path(_ROOT) / "data" / "raw" / name
-                            if raw_path.exists():
-                                with st.expander("Preview"):
-                                    try:
-                                        if raw_path.suffix.lower() == ".pdf":
-                                            from ragops.documents import read_file as _read_doc
-                                            content = _read_doc(raw_path)[:2500]
-                                        else:
-                                            content = raw_path.read_text(encoding="utf-8", errors="ignore")[:2500]
-                                        st.text(content)
-                                    except Exception as ex:
-                                        st.caption(f"Preview unavailable: {ex}")
-                        with c_del:
-                            if st.button("Delete", key=f"del_{name}", use_container_width=True):
-                                try:
-                                    with st.spinner(f"Removing {name}..."):
-                                        rd = requests.delete(
-                                            f"{API}/admin/documents/{name}", headers=headers, timeout=600
-                                        )
-                                        if rd.ok:
-                                            st.success(f"Deleted {name}.")
-                                            time.sleep(0.4)
-                                            st.rerun()
-                                        else:
-                                            st.error(rd.text)
-                                except Exception as e:
-                                    st.error(f"Delete failed: {e}")
-    else:
-        st.error("Failed to load document inventory.")
-except Exception as e:
-    st.error(f"Could not reach API: {e}")
+                            <span style="background: #EFF6FF; border: 1.5px solid #2563EB; color: #1E40AF;
+                                         padding: 1px 6px; border-radius: 5px; font-family: 'JetBrains Mono', monospace;
+                                         font-size: 0.72rem; white-space: nowrap;">
+                                v{ver}
+                            </span>
+                        </div>
+                        <div style="margin-top: 0.45rem; font-family: 'JetBrains Mono', monospace;
+                                    font-size: 0.72rem; color: #475569;">
+                            sha256: {html.escape(sha)}<br/>
+                            updated: {html.escape(updated)}
+                        </div>
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+                c_view, c_del = st.columns([1.4, 1])
+                with c_view:
+                    raw_path = Path(_ROOT) / "data" / "raw" / name
+                    if raw_path.exists():
+                        with st.expander("Preview"):
+                            try:
+                                if raw_path.suffix.lower() == ".pdf":
+                                    from ragops.documents import read_file as _read_doc
+                                    content = _read_doc(raw_path)[:2500]
+                                else:
+                                    content = raw_path.read_text(encoding="utf-8", errors="ignore")[:2500]
+                                st.text(content)
+                            except Exception as ex:
+                                st.caption(f"Preview unavailable: {ex}")
+                with c_del:
+                    if st.session_state.get("pending_delete") == name:
+                        if st.button("Confirm", key=f"confirm_del_{name}", use_container_width=True):
+                            try:
+                                with st.spinner(f"Removing {name}..."):
+                                    api_delete(document_url(name), headers=headers, timeout=600)
+                                    st.session_state.pending_delete = None
+                                    st.success(f"Deleted {name}.")
+                                    time.sleep(0.4)
+                                    st.rerun()
+                            except Exception as e:
+                                st.error(f"Delete failed: {e}")
+                    elif st.button("Delete", key=f"del_{name}", use_container_width=True):
+                        st.session_state.pending_delete = name

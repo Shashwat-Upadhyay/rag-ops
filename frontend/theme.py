@@ -438,9 +438,21 @@ def inject_executive_theme():
     )
 
 
+def script_literal(value) -> str:
+    """Safely serialize a value for inline <script> blocks without HTML breakout."""
+    return (
+        json.dumps(str(value))
+        .replace("<", "\\u003c")
+        .replace(">", "\\u003e")
+        .replace("&", "\\u0026")
+        .replace("\u2028", "\\u2028")
+        .replace("\u2029", "\\u2029")
+    )
+
+
 def render_audio_briefing(text: str, element_id: str):
     """Renders a minimalist voice briefing player."""
-    js_text = json.dumps(text)
+    js_text = script_literal(text)
     components.html(
         f"""
         <style>
@@ -645,7 +657,7 @@ def render_animated_metric(
         requestAnimationFrame(update);
         """
     else:
-        js_counter = f"document.getElementById('metric-val').innerText = {json.dumps(str(value))};"
+        js_counter = f"document.getElementById('metric-val').innerText = {script_literal(value)};"
 
     html_content = f"""
     <!DOCTYPE html>

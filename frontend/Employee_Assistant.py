@@ -1,15 +1,23 @@
 """Page 1: Employee Knowledge Assistant (Minimalist Light Grid UI)."""
 import html
 import json
-import os
+import sys
 import time
 from datetime import datetime
+from pathlib import Path
 
-import altair as alt
-import pandas as pd
-import requests
-import streamlit as st
-from theme import (
+_FRONTEND_DIR = str(Path(__file__).resolve().parent)
+if _FRONTEND_DIR not in sys.path:
+    sys.path.append(_FRONTEND_DIR)
+
+import altair as alt  # noqa: E402
+import pandas as pd  # noqa: E402
+import streamlit as st  # noqa: E402
+from api_client import API_URL as API  # noqa: E402
+from api_client import RequestException  # noqa: E402
+from api_client import get as api_get  # noqa: E402
+from api_client import post as api_post  # noqa: E402
+from theme import (  # noqa: E402
     inject_executive_theme,
     render_animated_metric,
     render_audio_briefing,
@@ -19,8 +27,6 @@ from theme import (
 )
 
 # ----------------- Configuration & Initialization -----------------
-API = os.getenv("API_URL", "http://localhost:8000")
-
 st.set_page_config(
     page_title="RAGOps — Knowledge Assistant",
     page_icon="⚡",
@@ -44,18 +50,16 @@ st.session_state.setdefault("pending_prompt", None)
 def get_system_telemetry():
     """Fetches real-time system health and drift status from the backend."""
     health_data = {"status": "offline", "index_version": "N/A", "retriever": "N/A", "documents": {}}
-    drift_data = {"drift_detected": False, "decision": "unknown"}
+    drift_data = {"drift_detected": None, "decision": "unavailable"}
     try:
-        r = requests.get(f"{API}/health", timeout=3)
-        if r.ok:
-            health_data = r.json()
+        r = api_get(f"{API}/health", timeout=3)
+        health_data = r.json()
     except Exception:
         pass
 
     try:
-        rd = requests.get(f"{API}/drift", timeout=3)
-        if rd.ok:
-            drift_data = rd.json()
+        rd = api_get(f"{API}/drift", timeout=3)
+        drift_data = rd.json()
     except Exception:
         pass
 
@@ -63,11 +67,12 @@ def get_system_telemetry():
 
 
 telemetry, drift = get_system_telemetry()
-is_online = telemetry.get("status") == "ok"
+backend_status = telemetry.get("status", "offline")
+is_online = backend_status == "ok"
 doc_count = len(telemetry.get("documents", {}))
 retriever_name = telemetry.get("retriever") or "N/A"
 index_ver = telemetry.get("index_version") or "N/A"
-drift_detected = drift.get("drift_detected", False)
+drift_flag = drift.get("drift_detected")
 
 
 # ----------------- Minimalist Header -----------------
@@ -93,15 +98,29 @@ with c_head_right:
 
 # ----------------- 5-Column Telemetry Grid -----------------
 dot_class = "online" if is_online else "alert"
-drift_color = "#DC2626" if drift_detected else "#059669"
-drift_label = "Drift Alert" if drift_detected else "Nominal"
+if is_online:
+    backend_label = "Online"
+elif backend_status == "no_index":
+    backend_label = "Index not ready"
+else:
+    backend_label = "Offline"
+
+if drift_flag is True:
+    drift_color = "#DC2626"
+    drift_label = "Drift Alert"
+elif drift_flag is False:
+    drift_color = "#059669"
+    drift_label = "Nominal"
+else:
+    drift_color = "#D97706"
+    drift_label = "Unavailable"
 
 st.markdown(
     f"""
     <div class="telemetry-strip">
         <div class="metric-chip">
             <span class="chip-label"><span class="status-dot {dot_class}"></span>Backend</span>
-            <strong>{'Online' if is_online else 'Offline'}</strong>
+            <strong>{backend_label}</strong>
         </div>
         <div class="metric-chip">
             <span class="chip-label">Retriever</span>
@@ -123,6 +142,9 @@ st.markdown(
     """,
     unsafe_allow_html=True,
 )
+
+if backend_status == "no_index":
+    st.info("No index is loaded yet. An administrator needs to build or upload documents in the HR Portal.")
 
 
 # ----------------- Prompt Grid (Aligned to Current Policies) -----------------
@@ -193,7 +215,9 @@ with st.expander("Quick Policy Prompts", expanded=not bool(st.session_state.hist
     with tab_safe:
         c1, c2, c3 = st.columns(3)
         if c1.button("Maximum weekly working hours", use_container_width=True):
-            st.session_state.pending_prompt = "What is the maximum weekly working hours limit under the Health and Safety Policy?"
+            st.session_state.pending_prompt = (
+                "What is the maximum weekly working hours limit under the Health and Safety Policy?"
+            )
         if c2.button("Refusal test: Cricket World Cup", use_container_width=True):
             st.session_state.pending_prompt = "Who won the cricket world cup?"
         if c3.button("Refusal test: Capital of Australia", use_container_width=True):
@@ -214,8 +238,7 @@ if active_query:
     with st.spinner("Searching documents and generating response..."):
         t0 = time.perf_counter()
         try:
-            r = requests.post(f"{API}/ask", json={"question": active_query}, timeout=45)
-            r.raise_for_status()
+            r = api_post(f"{API}/ask", json={"question": active_query}, timeout=45)
             res = r.json()
             latency = (time.perf_counter() - t0) * 1000
 
@@ -228,7 +251,7 @@ if active_query:
             st.session_state.total_queries += 1
             st.session_state.latencies.append(res.get("latency_ms", latency))
             st.rerun()
-        except requests.RequestException as e:
+        except RequestException as e:
             st.error(f"Could not reach Knowledge Assistant service: {e}")
 
 
@@ -269,7 +292,7 @@ for idx, item in enumerate(st.session_state.history):
         <div class="msg-query">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.3rem;">
                 <span style="font-size: 0.72rem; font-weight: 600; text-transform: uppercase;
-                             color: #4F46E5; letter-spacing: 0.05em;">
+                             color: #2563EB; letter-spacing: 0.05em;">
                     Question
                 </span>
                 <span style="font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: #64748B;">
@@ -284,7 +307,7 @@ for idx, item in enumerate(st.session_state.history):
         unsafe_allow_html=True,
     )
 
-    # 2. Answer Metadata Header + Clean Markdown Answer Body
+    # 2. Answer Metadata Header + Safe Escaped Body
     primary_source = sources[0].get("source", "company policy") if sources else "company policy"
     if answered and groundedness >= 0.80:
         shield_html = (
@@ -297,10 +320,11 @@ for idx, item in enumerate(st.session_state.history):
 
     mode_badge = f'<span class="badge-mode">{html.escape(str(mode).upper())}</span>'
     answer_text = res.get("answer", "")
+    safe_answer = html.escape(answer_text)
 
-    with st.container(border=True):
-        st.markdown(
-            f"""
+    st.markdown(
+        f"""
+        <div class="msg-answer">
             <div style="display: flex; justify-content: space-between; align-items: center;
                         margin-bottom: 0.65rem; flex-wrap: wrap; gap: 0.5rem;">
                 <div style="display: flex; gap: 0.45rem; flex-wrap: wrap; align-items: center;">
@@ -314,10 +338,13 @@ for idx, item in enumerate(st.session_state.history):
                     <span>{html.escape(str(prompt_ver))}</span>
                 </div>
             </div>
-            """,
-            unsafe_allow_html=True,
-        )
-        st.markdown(answer_text)
+            <div style="font-size: 0.98rem; line-height: 1.6; color: #0F172A; white-space: pre-wrap;">
+                {safe_answer}
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
     render_audio_briefing(answer_text, f"voice_{idx}")
 
@@ -363,20 +390,23 @@ for idx, item in enumerate(st.session_state.history):
             st.markdown(f'<div class="grid-3">{"".join(cards_html)}</div>', unsafe_allow_html=True)
 
     # 4. Action Grid Bar (Feedback & LIME)
+    voted = "feedback" in item
     c_fb1, c_fb2, c_lime, _ = st.columns([0.85, 0.85, 1.8, 4.0])
     with c_fb1:
-        if st.button("👍 Helpful", key=f"up_{idx}", use_container_width=True):
+        if st.button("👍 Helpful", key=f"up_{idx}", disabled=voted, use_container_width=True) and not voted:
             try:
-                requests.post(f"{API}/feedback", json={"helpful": True}, timeout=5)
+                api_post(f"{API}/feedback", json={"helpful": True}, timeout=5)
+                item["feedback"] = True
                 st.session_state.positive_feedback += 1
                 render_confetti()
                 st.toast("Feedback recorded: Helpful", icon="✅")
             except Exception:
                 st.toast("Failed to log feedback")
     with c_fb2:
-        if st.button("👎 Poor", key=f"down_{idx}", use_container_width=True):
+        if st.button("👎 Poor", key=f"down_{idx}", disabled=voted, use_container_width=True) and not voted:
             try:
-                requests.post(f"{API}/feedback", json={"helpful": False}, timeout=5)
+                api_post(f"{API}/feedback", json={"helpful": False}, timeout=5)
+                item["feedback"] = False
                 st.session_state.negative_feedback += 1
                 st.toast("Feedback recorded: Flagged", icon="⚠️")
             except Exception:
@@ -389,8 +419,8 @@ for idx, item in enumerate(st.session_state.history):
         with st.spinner("Computing LIME token weights..."):
             if cache_key not in st.session_state.lime_cache:
                 try:
-                    rexp = requests.post(f"{API}/explain", json={"question": q}, timeout=60)
-                    st.session_state.lime_cache[cache_key] = rexp.json().get("terms", []) if rexp.ok else []
+                    rexp = api_post(f"{API}/explain", json={"question": q}, timeout=60)
+                    st.session_state.lime_cache[cache_key] = rexp.json().get("terms", [])
                 except Exception as ex:
                     st.warning(f"Could not compute explanation: {ex}")
                     st.session_state.lime_cache[cache_key] = []
@@ -455,7 +485,7 @@ with st.sidebar:
     st.markdown("<div style='height: 6px;'></div>", unsafe_allow_html=True)
     m1, m2 = st.columns(2)
     with m1:
-        render_animated_metric("Queries", st.session_state.total_queries, accent_color="#4F46E5")
+        render_animated_metric("Queries", st.session_state.total_queries, accent_color="#2563EB")
     with m2:
         render_animated_metric("Latency", f"{avg_lat:.1f}ms", accent_color="#0284C7", suffix="ms")
 
@@ -465,10 +495,10 @@ with st.sidebar:
     with c_f2:
         render_animated_metric("Flagged", st.session_state.negative_feedback, accent_color="#DC2626")
 
-    st.markdown("<hr style='border-color: #E2E8F0; margin: 1rem 0;'>", unsafe_allow_html=True)
+    st.markdown("<hr style='border-color: #1E293B; margin: 1rem 0;'>", unsafe_allow_html=True)
     st.markdown(
         """
-        <div style="font-size: 0.72rem; font-weight: 600; text-transform: uppercase; color: #64748B;
+        <div style="font-size: 0.72rem; font-weight: 600; text-transform: uppercase; color: #475569;
                     letter-spacing: 0.05em; margin-bottom: 0.5rem;">
             Audit &amp; Export
         </div>
@@ -509,10 +539,10 @@ with st.sidebar:
         st.session_state.lime_cache = {}
         st.rerun()
 
-    st.markdown("<hr style='border-color: #E2E8F0; margin: 1rem 0;'>", unsafe_allow_html=True)
+    st.markdown("<hr style='border-color: #1E293B; margin: 1rem 0;'>", unsafe_allow_html=True)
     st.markdown(
         """
-        <div style="font-size: 0.72rem; color: #64748B; text-align: center; font-family: 'JetBrains Mono', monospace;">
+        <div style="font-size: 0.72rem; color: #475569; text-align: center; font-family: 'JetBrains Mono', monospace;">
             RAGOps Enterprise · Minimalist UI
         </div>
         """,
