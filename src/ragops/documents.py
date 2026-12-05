@@ -28,7 +28,10 @@ def load_documents(raw_dir: Path) -> list[dict]:
 
 
 def clean_text(text: str) -> str:
+    text = text.replace("\r\n", "\n").replace("\r", "\n")
+    text = re.sub(r"[\uf000-\uf0ff\u2022]", "- ", text)  # PDF bullet glyphs
     text = re.sub(r"[\x00-\x08\x0b-\x1f]", " ", text)   # control chars
+    text = re.sub(r"(?m)^\s*\d{1,3}\s*$", "", text)      # isolated PDF page numbers
     text = re.sub(r"[ \t]+", " ", text)
     text = re.sub(r"\n{3,}", "\n\n", text)
     return text.strip()

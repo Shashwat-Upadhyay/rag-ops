@@ -30,8 +30,8 @@ class RagService:
         t0 = time.perf_counter()
         prompts = load_prompts()
         results = self.index.search(question)
-        top = results[0]["score"]
-        answered = top >= self.index.exp["min_score"]
+        top = results[0]["score"] if results else 0.0
+        answered = bool(results) and top >= self.index.exp["min_score"]
         if answered:
             answer, mode = generate_answer(question, results, prompts["versions"][prompts["active"]], self.cfg)
             ground = groundedness(answer, results)
@@ -43,7 +43,7 @@ class RagService:
             "answer": answer, "answered": answered, "mode": mode,
             "groundedness": ground, "top_score": round(top, 3),
             "sources": [{"source": r["source"], "doc_version": r["doc_version"],
-                         "score": round(r["score"], 3), "snippet": r["text"][:300]} for r in results] if answered else [],
+                         "score": round(r["score"], 3), "snippet": r["text"][:450]} for r in results] if answered else [],
             "prompt_version": prompts["active"], "index_version": self.index.meta.get("index_version"),
             "latency_ms": round(latency * 1000, 1),
         }
