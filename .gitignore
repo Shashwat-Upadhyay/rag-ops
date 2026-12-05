@@ -19,5 +19,3 @@ data/registry.json
 data/metrics.json
 .pytest_cache/
 .ruff_cache/
-
-venv/
