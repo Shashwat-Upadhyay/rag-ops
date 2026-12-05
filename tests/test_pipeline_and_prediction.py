@@ -23,8 +23,8 @@ def test_pipeline_passes_quality_gate(cfg):
 
 def test_prediction_finds_right_document(cfg):
     idx = Index.load(cfg["paths"]["index_dir"], cfg)
-    top = idx.search("How many days of annual leave do I get?")[0]
-    assert top["source"] == "hr_leave_policy.md"
+    top = idx.search("Within how many working days must a manager respond to a Stage 1 formal written grievance?")[0]
+    assert top["source"] == "09_Grievance_Procedure.pdf"
 
 
 def test_out_of_scope_question_has_low_score(cfg):

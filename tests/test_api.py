@@ -14,10 +14,10 @@ def test_health():
 
 
 def test_ask_returns_answer_with_sources():
-    r = client.post("/ask", json={"question": "How do I reset my VPN token?"})
+    r = client.post("/ask", json={"question": "How long is the probationary period and how long can it be extended?"})
     body = r.json()
     assert r.status_code == 200 and body["answered"] and body["sources"]
-    assert body["sources"][0]["source"] == "it_vpn_troubleshooting.md"
+    assert body["sources"][0]["source"] == "01_Recruitment_and_Selection.pdf"
 
 
 def test_ask_refuses_out_of_scope():
